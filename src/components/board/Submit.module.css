@@ -1,0 +1,306 @@
+button.close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+}
+.head {
+  padding: 24px 64px 4px 24px;
+}
+.head h2 {
+  font: 650 28px/36px var(--f);
+}
+.formTitle {
+  margin-top: 14px;
+}
+.sub {
+  margin-top: 4px;
+  color: var(--on-s-v);
+  font-size: 15px;
+  line-height: 22px;
+}
+.body {
+  padding: 16px 24px 20px;
+}
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px 24px;
+  margin-top: -12px;
+  background: var(--dlg);
+  border-radius: 0 0 var(--r-xl) var(--r-xl);
+}
+.sup {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 16px 0;
+  font: 400 12px/16px var(--f);
+  color: var(--on-s-v);
+  margin-bottom: 14px;
+}
+
+/* "Wait, is it one of these? Vote instead!" (prototype 29) */
+.similar {
+  margin: 0 0 16px;
+  border-radius: var(--r-li);
+  padding: 14px 12px 12px;
+  background: var(--ter-c);
+  color: var(--on-ter-c);
+}
+.similarH {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 4px 10px;
+  font: 500 14px/20px var(--f);
+}
+.similarH > svg {
+  font-size: 20px;
+}
+.similar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  border-radius: var(--r-l);
+  overflow: hidden;
+}
+.sim {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 8px 8px 10px;
+  border-radius: var(--r-xs);
+  background: var(--tile);
+  color: var(--on-s);
+  animation: settle 0.4s var(--spring) both;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.simIc {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--fill);
+  color: var(--ink);
+}
+.simIc > svg {
+  font-size: 18px;
+}
+.glyph {
+  color: var(--strong);
+}
+.simT {
+  font: 500 14px/20px var(--f);
+}
+.simS {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-s-v);
+}
+.sim button:not([aria-pressed="true"]) {
+  background: var(--fill);
+  color: var(--ink);
+}
+/* "Posting as sam@harbor.app. Not you?" */
+.as {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-s-v);
+}
+.as > svg {
+  flex: none;
+  font-size: 18px;
+}
+.as b {
+  color: var(--on-s);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.notYou {
+  all: unset;
+  cursor: pointer;
+  color: var(--pri);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.notYou:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.err {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--err);
+}
+.err > svg {
+  flex: none;
+  font-size: 20px;
+}
+
+/* the two choices: an icon cut out of an M3 shape that morphs on hover */
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.choice {
+  position: relative;
+  border: 0;
+  text-align: left;
+  border-radius: var(--r-li);
+  padding: 18px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background: var(--fill);
+  color: var(--ink);
+  transition: border-radius 0.5s var(--spring);
+}
+.choice:hover {
+  border-radius: var(--r-xl);
+}
+.choice:active {
+  border-radius: var(--r-m);
+}
+.ic {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 30px;
+  color: var(--on-strong);
+}
+.ic > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--strong);
+  overflow: visible;
+}
+.ic > svg:last-child {
+  position: relative;
+  font-size: 36px;
+}
+.go {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tonal);
+  color: var(--on-tonal);
+  transition: transform 0.4s var(--spring-fast);
+}
+.choice:hover .go {
+  transform: translateX(3px);
+}
+.txt {
+  display: block;
+}
+.txt b {
+  display: block;
+  font: 650 22px/28px var(--f);
+  font-variation-settings: "ROND" 100;
+}
+.txt small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sub);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--r-s);
+  background: var(--fill);
+  color: var(--ink);
+  font: 500 14px/20px var(--f);
+}
+.badge > svg {
+  font-size: 18px;
+  color: var(--strong);
+}
+
+@media (max-width: 680px) {
+  .head {
+    padding: 22px 56px 4px 20px;
+  }
+  .head h2 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .body {
+    padding: 14px 20px 18px;
+  }
+  .foot {
+    padding: 12px 20px 20px;
+  }
+  /* phone: the two choices become matching rows */
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .choice {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 60px 12px 12px;
+  }
+  .ic {
+    width: 60px;
+    height: 60px;
+    margin: 0;
+    flex: none;
+  }
+  .ic > svg:last-child {
+    font-size: 28px;
+  }
+  .go {
+    top: 50%;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+  }
+  .txt b {
+    font-size: 19px;
+    line-height: 24px;
+  }
+  .txt small {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}

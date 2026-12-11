@@ -1,0 +1,204 @@
+/* The 404 (prototypes/38-auth.html #404): a big 4 0 4 whose 0 is a slowly turning shape with eyes. */
+
+/* Ductmap's own chrome, for app routes */
+.dtop {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.home {
+  display: inline-flex;
+  align-items: center;
+  margin-right: auto;
+  text-decoration: none;
+  border-radius: 12px;
+  color: var(--on-s);
+}
+.main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.big {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 32px 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+/* inside a board's frame, which brings its own gutters */
+.onBoard {
+  padding: 32px 0 24px;
+}
+.in {
+  min-width: 0;
+  width: 100%;
+  max-width: 640px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.in h1 {
+  margin-top: 28px;
+  font: 650 48px/56px var(--f);
+  letter-spacing: -0.02em;
+}
+.in h1:focus {
+  outline: none;
+}
+.lede {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--on-s-v);
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+}
+.path {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--r-s);
+  background: var(--s-c);
+  color: var(--on-s-v);
+  font: 500 14px/20px var(--f);
+}
+:root[data-theme="dark"] .path {
+  background: var(--s-high);
+}
+.path > svg {
+  font-size: 18px;
+}
+.path > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* holds its height until the address is known, so nothing jumps */
+.pathEmpty {
+  visibility: hidden;
+}
+
+/* the big number */
+.n404 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: 700 clamp(132px, 22vw, 240px) / 0.9 var(--f);
+  letter-spacing: -0.04em;
+  color: var(--pri);
+  font-variation-settings: "ROND" 100;
+  user-select: none;
+}
+.zero {
+  position: relative;
+  width: 0.86em;
+  height: 0.86em;
+  margin: 0 0.02em;
+  color: var(--pri-c);
+}
+:root[data-theme="dark"] .zero {
+  color: var(--sec-c);
+}
+.zero svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: turn 40s linear infinite;
+}
+.zero svg path {
+  fill: currentColor;
+}
+.eyes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+}
+.eyes i {
+  width: 0.12em;
+  height: 0.16em;
+  border-radius: 999px;
+  background: var(--on-pri-c);
+  animation: look 6s var(--ease) infinite;
+}
+:root[data-theme="dark"] .eyes i {
+  background: var(--on-sec-c);
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes look {
+  0%,
+  30% {
+    transform: translateX(0);
+  }
+  38%,
+  58% {
+    transform: translateX(-0.04em);
+  }
+  66%,
+  86% {
+    transform: translateX(0.05em);
+  }
+  92% {
+    transform: scaleY(0.1);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .dtop {
+    padding: 10px 16px;
+  }
+  .big {
+    padding: 16px 16px 72px;
+  }
+  .onBoard {
+    padding: 16px 0 24px;
+  }
+  .in h1 {
+    font-size: 34px;
+    line-height: 42px;
+  }
+  .lede {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zero svg,
+  .eyes i {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,68 @@
+/* M3 chips: 8px corners */
+.schip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 7px;
+  border-radius: var(--r-s);
+  background: var(--fill);
+  color: var(--ink);
+  font: 500 13px/18px var(--f);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.glyph {
+  color: var(--strong);
+}
+.onFill {
+  background: var(--card);
+  color: var(--ct);
+}
+.onFill .glyph {
+  color: currentColor;
+}
+.small {
+  height: 24px;
+  padding: 0 8px 0 6px;
+}
+.btn {
+  z-index: 1;
+  border: 0;
+  cursor: pointer;
+  transition: border-radius 0.4s var(--spring-fast);
+}
+.btn:active {
+  border-radius: 14px;
+}
+.arr {
+  opacity: 0.8;
+}
+
+/* type: a quiet label, or a red pill for bugs */
+.tchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 13px/18px var(--f);
+  color: var(--cs);
+  white-space: nowrap;
+}
+.bug {
+  background: var(--err-c);
+  color: var(--on-err-c);
+  height: 24px;
+  padding: 0 8px 0 6px;
+  border-radius: var(--r-s);
+}
+.pill {
+  background: var(--card);
+  color: var(--ct);
+  height: 28px;
+  padding: 0 10px 0 7px;
+  border-radius: var(--r-s);
+}
+.pill.bug {
+  background: var(--err-c);
+  color: var(--on-err-c);
+}

@@ -1,0 +1,9 @@
+.enter {
+  animation: viewIn 0.4s var(--ease-dec);
+}
+@keyframes viewIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

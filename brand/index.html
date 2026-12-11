@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ductmap brand book</title>
+<meta name="description" content="The Ductmap logo, colours, type, shapes and voice, and which file to use where.">
+<link rel="icon" href="favicon/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,75..125,300..900,0..100&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=check,close,dark_mode,download,light_mode&display=block" rel="stylesheet">
+<style>
+  /* Ductmap's brand book. One file: colours and the outlined wordmark are filled in by brand/tools/book.ts from the
+     app's own palette code, everything else is drawn here. Light and dark follow the system, or the toggle. */
+  :root {
+    color-scheme: light;
+    --surface: #fcf8ff; --s-lowest: #fff; --s-low: #f6f1ff; --s-c: #f1ecfb; --s-high: #ebe6f5; --s-highest: #e5e0ef;
+    --on-s: #1c1a25; --on-s-v: #474553; --outline: #787585; --outline-v: #c9c4d6;
+    --pri: #572fff; --on-pri: #fff; --pri-c: #e5dfff; --on-pri-c: #3f00dc; --sec-c: #e6d2fb; --on-sec-c: #3a2c4c;
+    --ter-c: #f9d8ff; --on-ter-c: #5b3a66; --err: #ba1a1a; --err-c: #ffdad6; --on-err-c: #93000a;
+    --ok: #1f7a44; --ok-c: #c3f2cf; --on-ok-c: #00391a;
+    --m-a: #5a3cf0; --m-b: #f2a33a; --m-c: #2e9b5a; --m-t: #1c1a25;
+    --k: #e0336b;
+    --f: 'Google Sans Flex', 'Google Sans', Roboto, ui-sans-serif, system-ui, sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2, 0, 0, 1);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface: #13121c; --s-lowest: #0e0d17; --s-low: #1c1a25; --s-c: #201e29; --s-high: #2a2933; --s-highest: #35333f;
+    --on-s: #e5e0ef; --on-s-v: #c9c4d6; --outline: #928f9f; --outline-v: #474553;
+    --pri: #c7bfff; --on-pri: #2a009f; --pri-c: #3f00dc; --on-pri-c: #e5dfff; --sec-c: #4f4161; --on-sec-c: #eddcff;
+    --ter-c: #5b3a66; --on-ter-c: #f9d8ff; --err: #ffb4ab; --err-c: #93000a; --on-err-c: #ffdad6;
+    --ok: #73dc93; --ok-c: #005229; --on-ok-c: #c3ffcf;
+    --m-a: #aca0fb; --m-b: #f3bf48; --m-c: #82b97a; --m-t: #e5e0ef;
+    --k: #ff6f9a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface: #13121c; --s-lowest: #0e0d17; --s-low: #1c1a25; --s-c: #201e29; --s-high: #2a2933; --s-highest: #35333f;
+      --on-s: #e5e0ef; --on-s-v: #c9c4d6; --outline: #928f9f; --outline-v: #474553;
+      --pri: #c7bfff; --on-pri: #2a009f; --pri-c: #3f00dc; --on-pri-c: #e5dfff; --sec-c: #4f4161; --on-sec-c: #eddcff;
+      --ter-c: #5b3a66; --on-ter-c: #f9d8ff; --err: #ffb4ab; --err-c: #93000a; --on-err-c: #ffdad6;
+      --ok: #73dc93; --ok-c: #005229; --on-ok-c: #c3ffcf;
+      --m-a: #aca0fb; --m-b: #f3bf48; --m-c: #82b97a; --m-t: #e5e0ef;
+      --k: #ff6f9a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--surface); color: var(--on-s); font: 400 16px/24px var(--f); }
+  a { color: var(--pri); }
+  code, .mono { font-family: var(--mono); font-size: .86em; }
+  .ms { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; display: inline-block; vertical-align: middle;
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20; -webkit-font-smoothing: antialiased; user-select: none; }
+
+  /* top bar */
+  .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--outline-v); }
+  .top-in { max-width: 1120px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 16px; }
+  .top-in .lk { flex: none; display: flex; }
+  .top-in .lk .only { display: none; }
+  .nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; padding: 4px; border-radius: 999px; background: var(--s-c); }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: none; text-decoration: none; color: var(--on-s-v); font: 500 13px/20px var(--f); letter-spacing: .01em; padding: 6px 12px; border-radius: 999px; transition: background-color .2s var(--ease), color .2s var(--ease); }
+  .nav a:hover { background: var(--s-highest); color: var(--on-s); }
+  .icon-btn { flex: none; width: 40px; height: 40px; border: 0; border-radius: 999px; background: var(--s-c); color: var(--on-s-v); display: grid; place-items: center; cursor: pointer; transition: border-radius .3s var(--ease); }
+  .icon-btn:active { border-radius: 12px; }
+  .icon-btn:focus-visible, .nav a:focus-visible, .dl:focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 24px 80px; display: grid; gap: 56px; }
+  section { display: grid; gap: 20px; scroll-margin-top: 80px; }
+  .eyebrow { font: 600 12px/16px var(--f); letter-spacing: .08em; text-transform: uppercase; color: var(--pri); margin: 0; }
+  h1, h2, h3 { font-variation-settings: 'ROND' 100; margin: 0; }
+  h1 { font: 650 56px/60px var(--f); letter-spacing: -.02em; font-variation-settings: 'ROND' 100; }
+  h2 { font: 650 34px/40px var(--f); letter-spacing: -.01em; font-variation-settings: 'ROND' 100; }
+  h3 { font: 650 18px/24px var(--f); font-variation-settings: 'ROND' 100; }
+  p { margin: 0; }
+  .lead { font-size: 18px; line-height: 28px; color: var(--on-s-v); max-width: 720px; }
+  .sub { color: var(--on-s-v); font-size: 14px; line-height: 20px; }
+  .head { display: grid; gap: 8px; }
+
+  .grid { display: grid; gap: 12px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card { background: var(--s-low); border-radius: 28px; padding: 24px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+  .card.plain { background: var(--s-lowest); border: 1px solid var(--outline-v); }
+  .stage { border-radius: 20px; display: grid; place-items: center; padding: 32px 20px; min-height: 180px; position: relative; overflow: hidden; }
+  .st-l { background: #fcf8ff; } .st-d { background: #13121c; box-shadow: inset 0 0 0 1px var(--outline-v); } .st-v { background: #5a3cf0; } .st-w { background: #ffffff; border: 1px solid var(--outline-v); } .st-k { background: #1c1a25; box-shadow: inset 0 0 0 1px var(--outline-v); }
+  .cap { font: 500 13px/18px var(--f); color: var(--on-s-v); }
+  .cap b { color: var(--on-s); font-weight: 600; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: center; }
+  .hero-art { border-radius: 40px; background: var(--s-c); aspect-ratio: 1; display: grid; place-items: center; position: relative; overflow: hidden; }
+  .hero-art svg { width: 62%; height: auto; }
+  .meaning { display: grid; gap: 10px; margin-top: 8px; }
+  .mrow { display: flex; gap: 12px; align-items: center; }
+  .mrow i { width: 44px; height: 14px; border-radius: 99px; flex: none; }
+  .mrow span { font-size: 15px; line-height: 22px; }
+  .mrow b { font-weight: 600; }
+
+  /* downloads */
+  .dl { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font: 600 13px/20px var(--f); padding: 6px 14px 6px 10px; border-radius: 999px; background: var(--pri-c); color: var(--on-pri-c); }
+  .dl .ms { font-size: 18px; }
+  .dls { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* construction */
+  .con svg { width: 100%; height: auto; display: block; }
+  .rules { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--on-s-v); font-size: 15px; line-height: 22px; }
+  .rules b { color: var(--k); font-weight: 600; }
+
+  /* do / don't */
+  .dd { display: grid; gap: 10px; }
+  .dd .stage { min-height: 140px; padding: 24px 16px; }
+  .dd .st-l { background: #fff; box-shadow: inset 0 0 0 1px var(--outline-v); }
+  .verdict { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; }
+  .verdict .ms { font-size: 18px; border-radius: 99px; padding: 2px; flex: none; margin-top: 1px; }
+  .verdict.yes .ms { background: var(--ok-c); color: var(--on-ok-c); }
+  .verdict.no .ms { background: var(--err-c); color: var(--on-err-c); }
+
+  /* colour */
+  .swatches { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); border-radius: 16px; overflow: hidden; }
+  .sw { aspect-ratio: 1 / 1.25; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px; font: 600 11px/13px var(--f); }
+  .sw small { font: 500 9.5px/12px var(--mono); opacity: .85; }
+  .pal { display: grid; gap: 6px; }
+  .pal-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tri { border-radius: 24px; overflow: hidden; display: grid; background: var(--s-low); }
+  .tri .big { height: 96px; display: flex; align-items: flex-end; padding: 14px 16px; font: 650 20px/24px var(--f); font-variation-settings: 'ROND' 100; color: #fff; }
+  .tri .rows { display: grid; gap: 6px; padding: 14px 16px 16px; font-size: 13px; line-height: 18px; }
+  .tri .rows div { display: flex; align-items: center; gap: 8px; }
+  .tri .rows i { width: 18px; height: 18px; border-radius: 6px; flex: none; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .25); }
+  .roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .role { border-radius: 16px; padding: 12px; min-height: 84px; display: flex; flex-direction: column; justify-content: space-between; font: 600 13px/16px var(--f); }
+  .role small { font: 500 11px/14px var(--mono); opacity: .8; }
+  .scheme { border-radius: 24px; padding: 16px; display: grid; gap: 10px; }
+
+  /* type */
+  .spec { font-size: clamp(64px, 12vw, 136px); line-height: 1; font-weight: 650; letter-spacing: -.02em; font-variation-settings: 'ROND' 100; }
+  .axes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 500 13px/18px var(--f); padding: 6px 12px; border-radius: 999px; background: var(--s-high); color: var(--on-s); }
+  .chip b { font-weight: 650; color: var(--pri); }
+  .scale { display: grid; gap: 0; }
+  .ts { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--outline-v); }
+  .ts:first-child { border-top: 0; padding-top: 0; }
+  .ts .meta { font: 500 12px/16px var(--mono); color: var(--on-s-v); }
+
+  /* shapes */
+  .shapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .shape { border-radius: 24px; background: var(--s-low); padding: 20px 16px 16px; display: grid; justify-items: center; gap: 10px; text-align: center; }
+  .shape svg { width: 88px; height: 88px; transition: transform .6s var(--ease); }
+  .shape:hover svg { transform: rotate(30deg) scale(1.05); }
+  .radii { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .rad { display: grid; gap: 6px; justify-items: center; font: 500 12px/16px var(--mono); color: var(--on-s-v); }
+  .rad i { width: 64px; height: 64px; background: var(--pri-c); border: 2px solid var(--pri); }
+
+  /* voice */
+  .quote { border-radius: 24px; background: var(--s-low); padding: 18px 20px; font: 500 18px/26px var(--f); font-variation-settings: 'ROND' 60; }
+  .quote small { display: block; margin-top: 8px; font: 500 12px/16px var(--f); color: var(--on-s-v); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pair div { border-radius: 16px; padding: 12px 14px; font-size: 15px; line-height: 22px; }
+  .pair .w { background: var(--ok-c); color: var(--on-ok-c); }
+  .pair .n { background: var(--s-high); color: var(--on-s-v); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--err) 60%, transparent); }
+  .pair div b { display: block; font: 600 11px/14px var(--f); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; text-decoration: none; opacity: .8; }
+
+  /* files */
+  .files { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+  .files th { text-align: left; font: 600 12px/16px var(--f); letter-spacing: .04em; text-transform: uppercase; color: var(--on-s-v); padding: 8px 12px 8px 0; }
+  .files td { padding: 12px 12px 12px 0; border-top: 1px solid var(--outline-v); vertical-align: top; }
+  .files td:first-child { width: 72px; }
+  .files .thumb { width: 56px; height: 56px; border-radius: 12px; background: repeating-conic-gradient(#e9e4f2 0 25%, #fff 0 50%) 0 0 / 12px 12px; overflow: hidden; padding: 4px; }
+  .files .thumb.dk { background: repeating-conic-gradient(#2a2933 0 25%, #13121c 0 50%) 0 0 / 12px 12px; }
+  .files .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .files a { font-family: var(--mono); font-size: 13px; word-break: break-all; }
+  .files .size { color: var(--on-s-v); font-size: 13px; white-space: nowrap; }
+  .tablewrap { overflow-x: auto; }
+
+  footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 48px; color: var(--on-s-v); font-size: 13px; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .g4, .shapes, .roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g3, .trio { grid-template-columns: 1fr; }
+    h1 { font-size: 44px; line-height: 48px; }
+  }
+  @media (max-width: 600px) {
+    .top-in { padding: 8px 16px; gap: 10px; }
+    .top-in .lk .word { display: none; }
+    .top-in .lk .only { display: flex; }
+    main { padding: 16px 16px 64px; gap: 44px; }
+    footer { padding: 0 16px 40px; }
+    .g2, .pair { grid-template-columns: 1fr; }
+    .card { padding: 18px; border-radius: 24px; }
+    h2 { font-size: 28px; line-height: 34px; }
+    .swatches { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .ts { grid-template-columns: 1fr; gap: 4px; }
+    .files td:nth-child(4) { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="lk" id="topLogo" aria-label="Ductmap"></span>
+    <nav class="nav" aria-label="Sections">
+      <a href="#logo">Logo</a><a href="#construction">Construction</a><a href="#space">Space and size</a><a href="#versions">Versions</a>
+      <a href="#rules">Do and don't</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#shape">Shape</a><a href="#patterns">Patterns</a><a href="#social">Social</a><a href="#voice">Voice</a><a href="#files">Files</a>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to dark theme"><span class="ms" aria-hidden="true">dark_mode</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ logo ============ -->
+  <section id="logo" class="hero">
+    <div class="head">
+      <p class="eyebrow">Ductmap brand book</p>
+      <h1>Three bars, one plan</h1>
+      <p class="lead">Ductmap is a public product map: a roadmap, requests with votes, and a changelog. When an idea ships, everyone who asked for it hears about it. The logo is that journey in three stacked bars.</p>
+      <div class="meaning">
+        <div class="mrow"><i style="background:var(--m-a)"></i><span><b>Planned.</b> Violet, the brand colour. The idea has a place on the map.</span></div>
+        <div class="mrow"><i style="background:var(--m-b)"></i><span><b>In progress.</b> Orange. It starts later and runs longest, like real work.</span></div>
+        <div class="mrow"><i style="background:var(--m-c)"></i><span><b>Shipped.</b> Green, and the shortest: done, and everyone who asked gets told.</span></div>
+      </div>
+      <p class="sub" style="margin-top:8px">Read as a roadmap, the bars step like a plan. The name comes from ducts: channels that carry ideas from people to the team, and back to them as shipped work.</p>
+    </div>
+    <div class="hero-art" id="heroArt"></div>
+  </section>
+
+  <!-- ============ construction ============ -->
+  <section id="construction">
+    <div class="head">
+      <p class="eyebrow">Construction</p>
+      <h2>Everything is measured in bars</h2>
+      <p class="lead">One unit, the bar height <b>h</b>, sets every size and gap. A quarter of a bar is the grid, so the mark lands on whole pixels at 16, 32 and 48 px.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card con"><div id="conMark"></div><h3>The mark</h3>
+        <ul class="rules"><li>Bars are <b>h</b> tall and fully round at the ends.</li><li>Gaps are <b>h/4</b>, so the mark is a square, 3½h wide.</li><li>Lengths are <b>10, 11 and 8</b> quarters. The middle bar starts <b>3</b> quarters in.</li></ul></div>
+      <div class="card con"><div id="conStacked"></div><h3>Stacked lockup</h3>
+        <ul class="rules"><li>The mark is centred above the word.</li><li>Half a bar, <b>½h</b>, between them.</li><li>Cap height <b>1½h</b>, so the word is about 2.6 times the mark's width.</li></ul></div>
+    </div>
+    <div class="card con"><div id="conLockup"></div><h3>Horizontal lockup</h3>
+      <ul class="rules"><li>The capitals run from the centre of the top bar to the centre of the bottom bar: <b>2½h</b>.</li><li>One bar height, <b>h</b>, from the mark to the D.</li><li>Only the p's descender drops below the mark.</li></ul></div>
+    <div class="card plain">
+      <h3>The wordmark</h3>
+      <p class="sub">"Ductmap" in Google Sans Flex at weight 650, roundness (ROND) 100, width 100, optical size 24, tracking −1%. It is outlined in every logo file, so it looks the same everywhere, with or without the font installed. In running text, write Ductmap with a capital D and nothing else capitalised.</p>
+    </div>
+  </section>
+
+  <!-- ============ space and size ============ -->
+  <section id="space">
+    <div class="head">
+      <p class="eyebrow">Clear space and minimum size</p>
+      <h2>Give it one bar of room</h2>
+      <p class="lead">Keep at least one bar height (h) clear on every side. Nothing else, text, edges or other logos, goes inside that space.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card"><div class="stage st-l" id="clearH" style="min-height:220px"></div><p class="cap"><b>Horizontal.</b> h on every side. The dashed line is the closest anything may come.</p></div>
+      <div class="card"><div class="stage st-l" id="clearS" style="min-height:220px"></div><p class="cap"><b>Stacked and mark only.</b> The same h, measured from the mark's own bar height.</p></div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><div class="stage st-l" id="minMark" style="min-height:120px"></div><p class="cap"><b>Mark: 16 px</b> on screen, 5 mm in print. At 16 px each quarter is exactly one pixel.</p></div>
+      <div class="card"><div class="stage st-l" id="minLockup" style="min-height:120px"></div><p class="cap"><b>Horizontal lockup: 80 px</b> wide on screen, 25 mm in print. Smaller than that, use the mark alone.</p></div>
+      <div class="card"><div class="stage st-l" id="minStacked" style="min-height:120px"></div><p class="cap"><b>Stacked lockup: 48 px</b> wide on screen, 15 mm in print.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ versions ============ -->
+  <section id="versions">
+    <div class="head">
+      <p class="eyebrow">Versions</p>
+      <h2>Colour first, one colour when you must</h2>
+      <p class="lead">Use the colour logo wherever you can. Each background has its own version, and the bars never change order or colour within a version.</p>
+    </div>
+    <div class="grid g3" id="versionGrid"></div>
+  </section>
+
+  <!-- ============ do and don't ============ -->
+  <section id="rules">
+    <div class="head">
+      <p class="eyebrow">Do and don't</p>
+      <h2>Keep the bars as they are</h2>
+      <p class="lead">The logo only works if it looks the same everywhere. Use the files in this folder as they are.</p>
+    </div>
+    <div class="grid g4" id="ddGrid"></div>
+  </section>
+
+  <!-- ============ colour ============ -->
+  <section id="colour">
+    <div class="head">
+      <p class="eyebrow">Colour</p>
+      <h2>One violet, and everything grows from it</h2>
+      <p class="lead">The brand colour is <code id="seedHex">#5a3cf0</code>. The app builds all its colours from this one value with Material's colour utilities (Vibrant scheme), exactly as it does for each customer's own brand colour. The palettes below come from the same code (<code>src/lib/palette.ts</code>).</p>
+    </div>
+    <div class="trio" id="trio"></div>
+    <div class="card"><h3>Tonal palettes</h3><p class="sub">Tones run from 0 (black) to 100 (white). Light themes use tones around 40 for colour and 90 for containers; dark themes flip to 80 and 30.</p><div class="grid" id="palettes" style="gap:16px"></div></div>
+    <div class="grid g2" id="schemes"></div>
+  </section>
+
+  <!-- ============ type ============ -->
+  <section id="type">
+    <div class="head">
+      <p class="eyebrow">Typography</p>
+      <h2>Google Sans Flex, rounded</h2>
+      <p class="lead">One variable family for everything, from the wordmark to the smallest label. Headings turn roundness (ROND) up to 100, which matches the round ends of the bars. Icons are Material Symbols Rounded.</p>
+    </div>
+    <div class="card">
+      <div class="spec">Aa Gg 18</div>
+      <div class="axes"><span class="chip">Weight <b>300 to 900</b></span><span class="chip">Roundness <b>0 to 100</b></span><span class="chip">Width <b>75 to 125</b></span><span class="chip">Optical size <b>6 to 144</b></span><span class="chip">Licence <b>SIL OFL</b></span></div>
+    </div>
+    <div class="card plain"><div class="scale" id="scale"></div></div>
+  </section>
+
+  <!-- ============ shape ============ -->
+  <section id="shape">
+    <div class="head">
+      <p class="eyebrow">Shape language</p>
+      <h2>Round, bold, a little playful</h2>
+      <p class="lead">The bars are pills, and pills are everywhere: buttons, chips, segmented controls. For bigger moments the app uses Material 3 Expressive shapes, one per status. They rotate and morph on hover.</p>
+    </div>
+    <div class="shapes" id="shapes"></div>
+    <div class="grid g2">
+      <div class="card"><h3>Corners</h3><p class="sub">Buttons and chips are fully round. Cards use 16 to 28 px; the larger the surface, the rounder the corner. While pressed, round buttons squish towards a rounded square.</p><div class="radii" id="radii"></div></div>
+      <div class="card"><h3>Edge-cropped shapes</h3><p class="sub">Big shapes may run off the edge of a card or an image, like the bars on ductmap.com's link preview. Crop them boldly, at least a third off, so it reads as a choice and not as a mistake.</p>
+        <img src="og/ductmap-og.png" alt="Ductmap's link preview: the lockup, a headline, and the three bars cropped off the right edge" style="width:100%;height:auto;border-radius:16px;display:block"></div>
+    </div>
+    <div class="card plain"><h3>Later: seal badges</h3><p class="sub">A cookie or burst with a small symbol cut out could become a badge (shipped, top voter, founding customer). Keep symbols, not letters, out of them: a single letter on a seal reads as a school grade.</p></div>
+  </section>
+
+  <!-- ============ patterns ============ -->
+  <section id="patterns">
+    <div class="head">
+      <p class="eyebrow">Patterns</p>
+      <h2>Backgrounds made of the same bars</h2>
+      <p class="lead">For slides, social images, stickers and the backs of things. Each one is a seamless SVG tile plus a 2400 px wallpaper. Keep text off the busy parts: fade the pattern out under words, as the social images do.</p>
+    </div>
+    <div class="grid g3" id="patternGrid"></div>
+  </section>
+
+  <!-- ============ social ============ -->
+  <section id="social">
+    <div class="head">
+      <p class="eyebrow">Social</p>
+      <h2>Banners and posts</h2>
+      <p class="lead">Ready-made images for profiles and a few post layouts. Each one is an HTML template in <code>social/src/</code> with real, editable text: change the words, then run <code>node brand/tools/social.mjs</code> to render the PNGs again.</p>
+    </div>
+    <div class="grid g2" id="socialBanners"></div>
+    <div class="grid g3" id="socialPosts" style="align-items:start"></div>
+    <div class="card plain"><h3>Layout rules</h3>
+      <ul class="rules" style="color:var(--on-s-v)">
+        <li>The lockup goes top left, at least one bar height from the edge. On violet, use the on-violet lockup.</li>
+        <li>One message per image: a headline in 650 weight, one line under it, and at most one number.</li>
+        <li>Big shapes run off the edge. Status shapes keep their meaning: the green cookie only ever means shipped.</li>
+        <li>Profile banners keep words away from the bottom left, where the profile picture sits, and out of the top and bottom strips that phones crop.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ voice ============ -->
+  <section id="voice">
+    <div class="head">
+      <p class="eyebrow">Voice and tone</p>
+      <h2>Plain, friendly, specific</h2>
+      <p class="lead">Ductmap talks like a helpful teammate: short sentences, everyday words, and always what happens next. We say thank you when someone takes the time to ask.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>Plain</h3><p class="sub">Everyday words over product words. "Ideas" and "requests", not "feedback objects". Say it once, in the fewest words that still sound human.</p></div>
+      <div class="card"><h3>Friendly</h3><p class="sub">Talk to one person: "you" and "we". Warm, never cute. No exclamation marks in a row, no jokes at anyone's expense.</p></div>
+      <div class="card"><h3>Specific</h3><p class="sub">Real numbers and dates, and what happens next. "We'll email you the day it ships" beats "Stay tuned".</p></div>
+    </div>
+    <div class="grid g2" id="quotes"></div>
+    <div class="card plain"><h3>House rules</h3>
+      <ul class="rules" style="color:var(--on-s-v)">
+        <li>No em dashes. Use a comma, a colon, brackets or a full stop.</li>
+        <li>Sentence case for headings, buttons and menu items: "See what's new", not "See What's New".</li>
+        <li>Buttons say what happens: "Vote", "Save changes", "Send link". Not "OK" or "Submit".</li>
+        <li>Numbers as digits: "4th of 66 people", "$12 a month".</li>
+        <li>British or American spelling: pick one per page and stick to it. The product uses British (colour, licence).</li>
+      </ul>
+    </div>
+    <div class="grid" id="pairs"></div>
+  </section>
+
+  <!-- ============ files ============ -->
+  <section id="files">
+    <div class="head">
+      <p class="eyebrow">Files</p>
+      <h2>Which file goes where</h2>
+      <p class="lead">Everything lives in this <code>brand/</code> folder. The SVGs in <code>logo/</code> are the masters; every PNG is exported from them by <code>tools/</code>.</p>
+    </div>
+    <div class="card plain tablewrap"><table class="files"><thead><tr><th></th><th>File</th><th>Use it for</th><th>Size</th></tr></thead><tbody id="fileRows"></tbody></table></div>
+  </section>
+</main>
+<footer>Ductmap brand book. Colours generated from <code>src/lib/palette.ts</code>; logo files built by <code>brand/tools</code>.</footer>
+
+<script>
+(function () {
+  var COLOURS = /*@colours*/{"seed":"#5a3cf0","tokens":{"light":{"surface":"#fcf8ff","s-lowest":"#ffffff","s-low":"#f6f1ff","s-c":"#f1ecfb","s-high":"#ebe6f5","s-highest":"#e5e0ef","on-s":"#1c1a25","on-s-v":"#474553","outline":"#787585","outline-v":"#c9c4d6","pri":"#572fff","on-pri":"#ffffff","pri-c":"#e5dfff","on-pri-c":"#3f00dc","sec-c":"#e6d2fb","on-sec-c":"#3a2c4c","ter-c":"#f9d8ff","on-ter-c":"#5b3a66","inv-s":"#312f3a","inv-on-s":"#f3eefd","inv-pri":"#c7bfff","err":"#ba1a1a","err-c":"#ffdad6","on-err-c":"#93000a"},"dark":{"surface":"#13121c","s-lowest":"#0e0d17","s-low":"#1c1a25","s-c":"#201e29","s-high":"#2a2933","s-highest":"#35333f","on-s":"#e5e0ef","on-s-v":"#c9c4d6","outline":"#928f9f","outline-v":"#474553","pri":"#c7bfff","on-pri":"#2a009f","pri-c":"#3f00dc","on-pri-c":"#e5dfff","sec-c":"#4f4161","on-sec-c":"#eddcff","ter-c":"#5b3a66","on-ter-c":"#f9d8ff","inv-s":"#e5e0ef","inv-on-s":"#312f3a","inv-pri":"#572fff","err":"#ffb4ab","err-c":"#93000a","on-err-c":"#ffdad6"}},"palettes":{"primary":{"0":"#000000","10":"#180065","20":"#2a009f","30":"#3f00dc","40":"#572fff","50":"#725cff","60":"#8e7fff","70":"#aa9fff","80":"#c7bfff","90":"#e4dfff","95":"#f3eeff","99":"#fffbff","100":"#ffffff"},"secondary":{"0":"#000000","10":"#221533","20":"#372a4a","30":"#4f4161","40":"#67587a","50":"#807094","60":"#9b8aaf","70":"#b6a4cb","80":"#d2bfe7","90":"#eddcff","95":"#f8edff","99":"#fffbff","100":"#ffffff"},"tertiary":{"0":"#000000","10":"#2c0e37","20":"#43244e","30":"#5b3a66","40":"#74527f","50":"#8e6a99","60":"#a983b4","70":"#c59ed0","80":"#e2b8ec","90":"#f9d8ff","95":"#feebff","99":"#fffbff","100":"#ffffff"},"neutral":{"0":"#000000","10":"#1c1a25","20":"#312f3a","30":"#474551","40":"#5f5d69","50":"#787582","60":"#928f9c","70":"#ada9b7","80":"#c9c4d3","90":"#e5e0ef","95":"#f3eefd","99":"#fffbff","100":"#ffffff"},"orange":{"0":"#000000","10":"#2b1700","20":"#472a00","30":"#663e00","40":"#865300","50":"#a86900","60":"#c98116","70":"#e89b32","80":"#ffb963","90":"#ffddb9","95":"#ffeedf","99":"#fffbff","100":"#ffffff"},"green":{"0":"#000000","10":"#00210d","20":"#00391a","30":"#005229","40":"#006d38","50":"#11894a","60":"#38a462","70":"#56bf7a","80":"#73dc93","90":"#8ff9ad","95":"#c3ffcf","99":"#f5fff3","100":"#ffffff"}}}/*@end*/;
+  var WORD = /*@word*/"M57.38 36Q55.99 36 54.99 35.01Q54 34.01 54 32.62V9.37Q54 7.99 54.99 6.99Q55.99 6 57.38 6H64.29Q71.15 6 75.35 10.12Q79.55 14.24 79.55 20.97Q79.55 27.76 75.35 31.88Q71.16 36 64.29 36ZM60.13 30.5H63.97Q68.31 30.54 70.82 28.03Q73.34 25.52 73.34 21.01V21.01Q73.34 16.55 70.82 14.1Q68.3 11.65 63.97 11.65H60.13ZM90.9 36.71Q87.13 36.71 85.02 34.55Q82.91 32.4 82.91 28.46V17.19Q82.91 15.93 83.81 15.03Q84.7 14.14 85.94 14.14Q87.18 14.14 88.07 15.03Q88.96 15.93 88.96 17.19V27.48Q88.96 29.7 90 30.89Q91.03 32.08 92.93 32.08Q94.92 32.08 96.27 30.55Q97.61 29.03 97.61 26.83V17.19Q97.61 15.93 98.51 15.03Q99.4 14.14 100.65 14.14Q101.89 14.14 102.78 15.03Q103.67 15.93 103.67 17.19V33.29Q103.67 34.6 102.8 35.46Q101.93 36.31 100.83 36.31Q99.57 36.31 98.76 35.55Q97.96 34.78 97.96 33.89V30.37L100.69 33.1H97.83Q96.93 34.7 95.09 35.7Q93.25 36.71 90.9 36.71ZM118.33 36.71Q113.37 36.71 110.16 33.48Q106.96 30.24 106.96 25.21Q106.96 20.15 110.16 16.95Q113.36 13.76 118.36 13.76Q121.7 13.76 124.06 15.11Q126.42 16.46 127.33 18.3Q127.92 19.46 127.53 20.56Q127.14 21.67 126 22.1Q125.06 22.47 124.15 22.15Q123.25 21.84 122.77 21.04Q122.19 20.06 121.1 19.46Q120.02 18.87 118.48 18.87Q116.12 18.87 114.48 20.61Q112.84 22.36 112.84 25.19Q112.84 28.02 114.47 29.8Q116.11 31.59 118.46 31.59Q120.09 31.59 121.19 30.94Q122.28 30.29 122.85 29.41Q123.42 28.56 124.29 28.27Q125.15 27.98 126.05 28.29Q127.23 28.68 127.67 29.73Q128.11 30.79 127.65 31.84Q126.75 33.71 124.3 35.21Q121.85 36.71 118.33 36.71ZM140.3 36.71Q136.96 36.71 135.07 34.92Q133.17 33.13 133.17 29.6V11.31Q133.17 10.06 134.06 9.16Q134.95 8.27 136.19 8.27Q137.42 8.27 138.32 9.16Q139.21 10.06 139.21 11.31V29.07Q139.21 30.51 139.76 31.19Q140.32 31.87 141.43 31.87Q141.6 31.87 141.77 31.85Q141.94 31.83 142.13 31.8Q143.13 31.59 143.92 32.26Q144.72 32.94 144.72 34.02Q144.72 34.9 144.18 35.56Q143.64 36.21 142.64 36.46Q142.16 36.59 141.58 36.65Q141 36.71 140.3 36.71ZM131.98 19.14Q131 19.14 130.32 18.45Q129.63 17.76 129.63 16.8Q129.63 15.83 130.32 15.15Q131 14.46 131.98 14.46H142.24Q143.21 14.46 143.9 15.15Q144.59 15.83 144.59 16.8Q144.59 17.76 143.9 18.45Q143.21 19.14 142.24 19.14ZM151.03 36.33Q149.79 36.33 148.89 35.43Q147.99 34.54 147.99 33.27V17.07Q147.99 15.87 148.84 15.01Q149.69 14.14 150.88 14.14Q152.09 14.14 152.94 14.96Q153.79 15.78 153.79 16.9V18.29L153.26 17.6L153.92 17.6Q154.83 15.91 156.71 14.83Q158.59 13.76 160.78 13.76Q163.05 13.76 164.82 14.81Q166.58 15.87 167.35 17.73Q168.62 15.72 170.54 14.74Q172.45 13.76 174.71 13.76Q178.55 13.76 180.51 15.97Q182.48 18.19 182.48 22.19V33.29Q182.48 34.54 181.59 35.43Q180.7 36.33 179.47 36.33Q178.24 36.33 177.35 35.43Q176.46 34.54 176.46 33.29V23.3Q176.46 21.03 175.51 19.91Q174.56 18.78 172.63 18.78Q170.77 18.78 169.52 20.26Q168.27 21.74 168.27 23.97V33.23Q168.27 34.51 167.37 35.42Q166.48 36.33 165.24 36.33Q164 36.33 163.11 35.42Q162.21 34.51 162.21 33.23V23.32Q162.21 21.05 161.26 19.91Q160.3 18.76 158.4 18.76Q156.53 18.76 155.29 20.28Q154.05 21.79 154.05 24.02V33.27Q154.05 34.54 153.16 35.43Q152.27 36.33 151.03 36.33ZM193.03 36.71Q189.62 36.71 187.57 34.86Q185.52 33.01 185.52 29.93Q185.52 26.42 188.03 24.49Q190.53 22.55 194.56 22.55Q196.33 22.55 197.82 22.8Q199.32 23.06 200.4 23.46V22.31Q200.4 20.34 199.11 19.26Q197.83 18.18 195.64 18.18Q193.81 18.18 192.47 18.76Q191.14 19.34 190.17 20.21Q189.32 20.71 188.51 20.62Q187.7 20.53 187.15 19.89Q186.55 19.2 186.67 18.34Q186.78 17.47 187.66 16.79Q189.14 15.45 191.44 14.63Q193.75 13.81 196.47 13.81Q201.2 13.81 203.84 15.99Q206.48 18.18 206.48 22.34V33.15Q206.48 34.53 205.63 35.43Q204.77 36.33 203.35 36.33Q202.12 36.33 201.26 35.63Q200.41 34.92 200.41 34.17V31.29L201.67 32.85H200.29Q199.46 34.46 197.55 35.58Q195.64 36.71 193.03 36.71ZM195.29 32.22Q197.59 32.22 199 30.76Q200.4 29.31 200.4 27.14V27.05Q199.63 26.54 198.45 26.27Q197.28 26 195.99 26Q193.97 26 192.69 26.84Q191.4 27.67 191.4 29.22Q191.4 30.66 192.47 31.44Q193.54 32.22 195.29 32.22ZM213.94 45.33Q212.7 45.33 211.8 44.43Q210.91 43.54 210.91 42.27V17.07Q210.91 15.86 211.78 14.96Q212.66 14.05 213.86 14.05Q215.01 14.05 215.85 14.8Q216.69 15.54 216.69 16.38V18.65L215.34 17.19L216.78 17.2Q217.75 15.67 219.63 14.72Q221.52 13.76 223.9 13.76Q228.25 13.76 231.09 16.88Q233.92 20.01 233.92 25.17Q233.92 30.23 231.06 33.47Q228.21 36.71 223.83 36.71Q221.6 36.71 219.79 35.83Q217.97 34.96 217.08 33.53L216.96 33.51V42.27Q216.96 43.54 216.07 44.43Q215.18 45.33 213.94 45.33ZM222.42 31.6Q224.81 31.6 226.4 29.81Q228 28.02 228 25.23Q228 22.37 226.39 20.62Q224.78 18.86 222.42 18.86Q220.05 18.86 218.43 20.62Q216.81 22.38 216.81 25.23Q216.81 28.01 218.42 29.81Q220.03 31.6 222.42 31.6Z"/*@end*/;
+
+  /* ---------- the mark, from its rules (h = 12, gaps h/4) ---------- */
+  var H = 12, Q = 3, M = 42;
+  var BARS = [[0, 0, 30], [9, 15, 33], [0, 30, 24]];
+  var GEO = /*@geo*/{"H":12,"mark":42,"capH":30,"gapH":12,"baseH":36,"lockupW":233.9182186342318,"lockupH":45.327300595088374,"inkLeft":54,"capS":18,"gapS":6,"baseS":66,"stackedW":107.95093118053907,"stackedH":71.59638035705302,"stackedWord":{"k":0.6,"tx":-32.4,"ty":44.400000000000006},"stackedMarkX":32.975465590269536}/*@end*/; // lockup measurements from brand/tools/build_svg.py
+  var LW = GEO.lockupW, LH = GEO.lockupH;
+  var SETS = {
+    theme: ['var(--m-a)', 'var(--m-b)', 'var(--m-c)', 'var(--m-t)'],
+    light: ['#5a3cf0', '#f2a33a', '#2e9b5a', '#1c1a25'],
+    dark: ['#aca0fb', '#f3bf48', '#82b97a', '#e5e0ef'],
+    violet: ['#ffffff', '#ffb963', '#73dc93', '#ffffff'],
+    black: ['#000', '#000', '#000', '#000'],
+    white: ['#fff', '#fff', '#fff', '#fff']
+  };
+  function pill(x, y, w) { return 'M' + (x + 6) + ' ' + y + 'h' + (w - 12) + 'a6 6 0 0 1 0 12h' + -(w - 12) + 'a6 6 0 0 1 0-12z'; }
+  function bars(c) { return BARS.map(function (b, i) { return '<path fill="' + c[i] + '" d="' + pill(b[0], b[1], b[2]) + '"/>'; }).join(''); }
+  function mark(set, size, extra) {
+    var c = SETS[set] || set;
+    return '<svg viewBox="0 0 42 42" width="' + size + '" height="' + size + '"' + (extra || '') + ' aria-hidden="true">' + bars(c) + '</svg>';
+  }
+  function lockup(set, height, extra) {
+    var c = SETS[set] || set;
+    var hp = height * LH / 42; // `height` is the mark's height; the p hangs below it
+    return '<svg viewBox="0 0 ' + LW.toFixed(2) + ' ' + LH.toFixed(2) + '" height="' + hp.toFixed(1) + '" width="' + (hp * LW / LH).toFixed(1) + '"' + (extra || '') + ' aria-hidden="true">' + bars(c) + '<path fill="' + c[3] + '" d="' + WORD + '"/></svg>';
+  }
+  var SW = GEO.stackedW, SH = +GEO.stackedH.toFixed(2), SWD = GEO.stackedWord;
+  function stackedBody(c) { return '<g transform="translate(' + GEO.stackedMarkX.toFixed(2) + ' 0)">' + bars(c) + '</g><path fill="' + c[3] + '" transform="translate(' + SWD.tx.toFixed(2) + ' ' + SWD.ty.toFixed(2) + ') scale(' + SWD.k + ')" d="' + WORD + '"/>'; }
+  function stacked(set, width, extra) {
+    var c = SETS[set] || set;
+    return '<svg viewBox="0 0 ' + SW.toFixed(2) + ' ' + SH + '" width="' + width + '" height="' + (width * SH / SW).toFixed(1) + '"' + (extra || '') + ' aria-hidden="true">' + stackedBody(c) + '</svg>';
+  }
+  var $ = function (id) { return document.getElementById(id); };
+
+  $('topLogo').innerHTML = '<span class="word">' + lockup('theme', 28) + '</span><span class="only">' + mark('theme', 28) + '</span>';
+  $('heroArt').innerHTML = mark('theme', 260);
+
+  /* ---------- construction drawings ---------- */
+  function lbl(x, y, t, a, s) { return '<text x="' + x + '" y="' + y + '" font-size="' + (s || 2.6) + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; }
+  function K(lines, labels, w) {
+    return '<g fill="none" stroke="var(--k)" stroke-width="' + (w || .28) + '">' + lines + '</g><g fill="var(--k)" font-weight="600" font-family="Google Sans Flex, sans-serif">' + labels + '</g>';
+  }
+  function gridLines(step, x0, y0, x1, y1) {
+    var s = '';
+    for (var x = x0; x <= x1 + .01; x += step) s += 'M' + x + ' ' + y0 + 'V' + y1;
+    for (var y = y0; y <= y1 + .01; y += step) s += 'M' + x0 + ' ' + y + 'H' + x1;
+    return '<path d="' + s + '" stroke="var(--on-s)" stroke-opacity=".1" stroke-width=".15" fill="none"/>';
+  }
+  function circ(cx, cy, r) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>'; }
+  $('conMark').innerHTML = '<svg viewBox="-6 -6 56 56" style="max-width:420px;margin:0 auto">' + gridLines(3, 0, 0, 42, 42) + '<g opacity=".28">' + bars(SETS.theme) + '</g>' +
+    K(circ(6, 6, 6) + circ(24, 6, 6) + circ(15, 21, 6) + circ(36, 21, 6) + circ(6, 36, 6) + circ(18, 36, 6) +
+      '<path d="M44.5 0v12M43.5 0h2M43.5 12h2"/>' +
+      '<path d="M44.5 12v3M43.5 15h2"/><path d="M0 -2.5h30M0 -3.5v2M30 -3.5v2"/><path d="M9 28.5h33M9 27.5v2M42 27.5v2"/><path d="M0 44.5h24M0 43.5v2M24 43.5v2"/><path d="M0 18.5h9M0 17.5v2"/>',
+      lbl(46, 7, 'h') + lbl(46, 14.6, '¼h', '', 2.2) + lbl(15, -3.6, '10', 'middle') + lbl(25.5, 32.2, '11', 'middle') + lbl(12, 48.6, '8', 'middle') + lbl(4.5, 17.4, '3', 'middle'));
+  $('conLockup').innerHTML = '<svg viewBox="-6 -10 ' + (LW + 22).toFixed(0) + ' 66">' + '<g opacity=".3">' + bars(SETS.theme) + '<path fill="var(--m-t)" d="' + WORD + '"/></g>' +
+    K('<path d="M-4 6H' + (LW + 4) + 'M-4 36H' + (LW + 4) + '" stroke-dasharray="1.2 1"/><path d="M-4 21H' + (LW + 4) + '" stroke-dasharray=".4 1"/>' +
+      '<circle cx="6" cy="6" r=".9" fill="var(--k)"/><circle cx="6" cy="36" r=".9" fill="var(--k)"/>' +
+      '<path d="M42 -4v4M54 -4v4M42 -2.5h12"/><path d="M' + (LW + 2) + ' 6v30M' + (LW + 1) + ' 6h2M' + (LW + 1) + ' 36h2"/>',
+      lbl(48, -5, 'h', 'middle', 3.4) + lbl(LW + 5, 22.2, '2½h', '', 3.4) + lbl(-4, 52, 'cap height: top bar centre to bottom bar centre', '', 3), .3);
+  $('conStacked').innerHTML = '<svg viewBox="-8 -6 ' + (SW + 30).toFixed(0) + ' 88" style="max-width:420px;margin:0 auto">' + '<g opacity=".3">' + stackedBody(SETS.theme) + '</g>' +
+    K('<path d="M-4 42H' + (SW + 8) + 'M-4 48H' + (SW + 8) + 'M-4 66H' + (SW + 8) + '" stroke-dasharray="1 .8"/><path d="M' + (SW / 2) + ' -4V76" stroke-dasharray=".4 .8"/>' +
+      '<path d="M' + (SW + 6) + ' 42v6M' + (SW + 5) + ' 42h2M' + (SW + 5) + ' 48h2M' + (SW + 6) + ' 48v18M' + (SW + 5) + ' 66h2"/>',
+      lbl(SW + 9, 46.6, '½h', '', 3.4) + lbl(SW + 9, 58.6, '1½h', '', 3.4) + lbl(SW / 2, 80, 'centred', 'middle', 3.4), .35);
+
+  /* ---------- clear space and sizes ---------- */
+  function clear(svgInner, w, hgt, unit) {
+    var p = unit, W = w + 2 * p, Hh = hgt + 2 * p;
+    return '<svg viewBox="' + -p + ' ' + -p + ' ' + W + ' ' + Hh + '" style="width:100%;max-width:' + (unit === 12 ? 420 : 240) + 'px;height:auto">' +
+      '<rect x="' + -p + '" y="' + -p + '" width="' + W + '" height="' + Hh + '" fill="none" stroke="var(--k)" stroke-width=".35" stroke-dasharray="1.2 1"/>' +
+      '<rect x="0" y="0" width="' + w + '" height="' + hgt + '" fill="none" stroke="var(--k)" stroke-width=".2" stroke-opacity=".5"/>' + svgInner +
+      '<g fill="var(--k)" fill-opacity=".14"><rect x="' + -p + '" y="' + (hgt - p) / 2 + '" width="' + p + '" height="' + p + '"/><rect x="' + (w - p) / 2 + '" y="' + -p + '" width="' + p + '" height="' + p + '"/></g>' +
+      '<g fill="var(--k)" font-size="4.4" font-weight="600" font-family="Google Sans Flex, sans-serif" text-anchor="middle"><text x="' + (-p / 2) + '" y="' + (hgt / 2 + 1.5) + '">h</text><text x="' + (w / 2) + '" y="' + (-p / 2 + 1.5) + '">h</text></g></svg>';
+  }
+  $('clearH').innerHTML = clear(bars(SETS.light) + '<path fill="#1c1a25" d="' + WORD + '"/>', +LW.toFixed(2), +LH.toFixed(2), 12);
+  $('clearS').innerHTML = '<div style="display:flex;gap:28px;align-items:center;justify-content:center;width:100%;flex-wrap:wrap">' +
+    clear(stackedBody(SETS.light), +SW.toFixed(2), SH, 12).replace('max-width:420px', 'max-width:170px') + clear(bars(SETS.light), 42, 42, 12).replace('max-width:420px', 'max-width:120px') + '</div>';
+  $('minMark').innerHTML = '<div style="display:flex;gap:16px;align-items:end">' + mark('light', 16) + mark('light', 24) + mark('light', 32) + '</div>';
+  $('minLockup').innerHTML = '<div style="display:flex;gap:16px;align-items:end">' + lockup('light', 80 * 42 / LW) + lockup('light', 120 * 42 / LW) + '</div>';
+  $('minStacked').innerHTML = '<div style="display:flex;gap:16px;align-items:end">' + stacked('light', 48) + stacked('light', 72) + '</div>';
+
+  /* ---------- versions ---------- */
+  var VERSIONS = [
+    ['st-l', 'light', 'Colour, on light', 'The default: white and light surfaces, the app in light mode, documents.', 'logo/ductmap-lockup.svg'],
+    ['st-d', 'dark', 'Colour, on dark', 'Dark surfaces and the app in dark mode. The trio is lifted so it keeps its contrast.', 'logo/ductmap-lockup-dark.svg'],
+    ['st-v', 'violet', 'On violet', 'App icons, avatars and social images: white, light orange and light green on the brand violet.', 'logo/ductmap-lockup-violet.svg'],
+    ['st-w', 'black', 'Black', 'One-colour printing, stamps, engraving, fax-quality places.', 'logo/ductmap-lockup-black.svg'],
+    ['st-k', 'white', 'White', 'Photos and strong colours where the colour logo would fight the background.', 'logo/ductmap-lockup-white.svg'],
+    ['st-l', 'light', 'Mark alone', 'Favicons, avatars, small spaces where the name is already nearby.', 'logo/ductmap-mark.svg']
+  ];
+  $('versionGrid').innerHTML = VERSIONS.map(function (v, i) {
+    var art = i === 5 ? mark(v[1], 72) : lockup(v[1], 44, ' style="max-width:100%;height:auto"');
+    return '<div class="card"><div class="stage ' + v[0] + '">' + art + '</div><h3>' + v[2] + '</h3><p class="sub">' + v[3] + '</p>' +
+      '<div class="dls"><a class="dl" href="' + v[4] + '" download><span class="ms" aria-hidden="true">download</span>' + v[4].split('/').pop() + '</a></div></div>';
+  }).join('');
+
+  /* ---------- do and don't ---------- */
+  var L = function (inner, tf, extra) { return '<svg viewBox="-10 -10 ' + (LW + 20).toFixed(0) + ' ' + (LH + 20).toFixed(0) + '" style="width:100%;height:auto;overflow:visible"' + (extra || '') + '><g' + (tf ? ' transform="' + tf + '"' : '') + '>' + inner + '</g></svg>'; };
+  var word = function (c, tf) { return '<path fill="' + c + '"' + (tf ? ' transform="' + tf + '"' : '') + ' d="' + WORD + '"/>'; };
+  var DD = [
+    ['yes', 'st-l', L(bars(SETS.light) + word('#1c1a25')), 'Use the colour logo on light surfaces.'],
+    ['yes', 'st-d', L(bars(SETS.dark) + word('#e5e0ef')), 'Use the dark version on dark surfaces.'],
+    ['yes', 'st-v', L(bars(SETS.white) + word('#fff')), 'Use white on violet, photos and strong colours.'],
+    ['yes', 'st-l', '<div style="padding:12px;outline:1.5px dashed var(--k);outline-offset:0;border-radius:4px;width:80%">' + L(bars(SETS.light) + word('#1c1a25')) + '</div>', 'Keep one bar height of clear space.'],
+    ['no', 'st-l', L(bars(['#e8467c', '#1aa3c9', '#8b5cf6']) + word('#1c1a25')), 'Don\'t recolour the bars.'],
+    ['no', 'st-l', L(bars(['#2e9b5a', '#f2a33a', '#5a3cf0']) + word('#1c1a25')), 'Don\'t change the order of the colours.'],
+    ['no', 'st-l', L(bars(SETS.light) + word('#1c1a25'), 'translate(0 8) scale(1 .62)'), 'Don\'t stretch or squash it.'],
+    ['no', 'st-l', L(bars(SETS.light) + word('#1c1a25'), 'rotate(-8 100 21)'), 'Don\'t rotate it.'],
+    ['no', 'st-l', L('<g stroke="#1c1a25" stroke-width="1.2" style="filter:drop-shadow(2px 3px 2px rgba(0,0,0,.45))">' + bars(SETS.light) + '</g>' + word('#1c1a25')), 'Don\'t add outlines, shadows or other effects.'],
+    ['no', 'st-l', L(bars(SETS.light) + '<text x="53" y="36" font-family="Georgia, serif" font-size="41" fill="#1c1a25">Ductmap</text>'), 'Don\'t retype the name in another font.'],
+    ['no', 'st-l', L(bars(SETS.light) + word('#1c1a25', 'translate(-12 0)')), 'Don\'t change the spacing in the lockup.'],
+    ['no', '', L(bars(SETS.light) + word('#1c1a25')), 'Don\'t use the colour logo where it loses contrast.', 'background:#f2a33a']
+  ];
+  $('ddGrid').innerHTML = DD.map(function (d) {
+    return '<div class="dd"><div class="stage ' + d[1] + '"' + (d[4] ? ' style="' + d[4] + '"' : '') + '>' + d[2] + '</div>' +
+      '<p class="verdict ' + d[0] + '"><span class="ms" aria-hidden="true">' + (d[0] === 'yes' ? 'check' : 'close') + '</span><span>' + d[3] + '</span></p></div>';
+  }).join('');
+
+  /* ---------- colour ---------- */
+  if (COLOURS) {
+    $('seedHex').textContent = COLOURS.seed;
+    var P = COLOURS.palettes;
+    var tone = function (pal, t) { return P[pal][t]; };
+    $('trio').innerHTML = [
+      ['Planned', 'Violet', COLOURS.seed, '#aca0fb', '#ffffff', 'The brand colour and the app\'s default board colour.'],
+      ['In progress', 'Orange', '#f2a33a', '#f3bf48', '#ffb963', 'Warmth and momentum. Never for text on white.'],
+      ['Shipped', 'Green', '#2e9b5a', '#82b97a', '#73dc93', 'Done and delivered. Also the "it shipped" moments.']
+    ].map(function (t) {
+      return '<div class="tri"><div class="big" style="background:' + t[2] + '">' + t[1] + '</div><div class="rows"><p class="sub" style="margin-bottom:4px"><b style="color:var(--on-s)">' + t[0] + '.</b> ' + t[5] + '</p>' +
+        '<div><i style="background:' + t[2] + '"></i><span>On light <code>' + t[2] + '</code></span></div>' +
+        '<div><i style="background:' + t[3] + '"></i><span>On dark <code>' + t[3] + '</code></span></div>' +
+        '<div><i style="background:' + t[4] + '"></i><span>On violet <code>' + t[4] + '</code></span></div></div></div>';
+    }).join('');
+    var NAMES = { primary: 'Primary, from ' + COLOURS.seed, secondary: 'Secondary', tertiary: 'Tertiary', neutral: 'Neutral (surfaces and text)', orange: 'Orange, from #f2a33a', green: 'Green, from #2e9b5a' };
+    $('palettes').innerHTML = Object.keys(NAMES).map(function (k) {
+      var tones = Object.keys(P[k]).map(Number).sort(function (a, b) { return a - b; });
+      return '<div class="pal"><div class="pal-h"><span class="cap"><b>' + NAMES[k] + '</b></span></div><div class="swatches">' + tones.map(function (t) {
+        var hex = P[k][t];
+        return '<div class="sw" style="background:' + hex + ';color:' + (t >= 60 ? '#1c1a25' : '#fff') + '">' + t + '<small>' + hex.slice(1) + '</small></div>';
+      }).join('') + '</div></div>';
+    }).join('');
+    var ROLES = [['surface', 'on-s', 'Surface'], ['s-c', 'on-s', 'Container'], ['s-highest', 'on-s-v', 'Container highest'], ['pri', 'on-pri', 'Primary'],
+      ['pri-c', 'on-pri-c', 'Primary container'], ['sec-c', 'on-sec-c', 'Secondary container'], ['ter-c', 'on-ter-c', 'Tertiary container'], ['inv-s', 'inv-on-s', 'Inverse surface']];
+    $('schemes').innerHTML = ['light', 'dark'].map(function (mode) {
+      var t = COLOURS.tokens[mode];
+      return '<div class="scheme" style="background:' + t.surface + ';color:' + t['on-s'] + ';border:1px solid ' + t['outline-v'] + '"><h3>' + (mode === 'light' ? 'Light' : 'Dark') + ' scheme</h3>' +
+        '<p style="font-size:13px;line-height:18px;color:' + t['on-s-v'] + '">The app\'s colour roles for ' + COLOURS.seed + '.</p><div class="roles">' +
+        ROLES.map(function (r) { return '<div class="role" style="background:' + t[r[0]] + ';color:' + t[r[1]] + (r[0] === 'surface' ? ';box-shadow:inset 0 0 0 1px ' + t['outline-v'] : '') + '">' + r[2] + '<small>' + t[r[0]] + '</small></div>'; }).join('') +
+        '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- type scale ---------- */
+  var SCALE = [
+    ['Display', '650 · 57/64 · ROND 100', 'font:650 57px/64px var(--f);letter-spacing:-.02em;font-variation-settings:\'ROND\' 100', 'Ship it'],
+    ['Headline', '650 · 32/40 · ROND 100', 'font:650 32px/40px var(--f);letter-spacing:-.01em;font-variation-settings:\'ROND\' 100', 'Your idea shipped'],
+    ['Title', '600 · 22/28 · ROND 100', 'font:600 22px/28px var(--f);font-variation-settings:\'ROND\' 100', 'Dark mode for the dashboard'],
+    ['Body', '400 · 16/24', 'font:400 16px/24px var(--f)', 'You were one of the first to ask. Here\'s what changed, and a thank-you.'],
+    ['Label', '500 · 14/20 · +1%', 'font:500 14px/20px var(--f);letter-spacing:.01em', 'Planned · In progress · Shipped'],
+    ['Small', '500 · 12/16 · +2%', 'font:500 12px/16px var(--f);letter-spacing:.02em', '41 votes · Updated 3 days ago']
+  ];
+  $('scale').innerHTML = SCALE.map(function (s) { return '<div class="ts"><div><div class="cap"><b>' + s[0] + '</b></div><div class="meta">' + s[1] + '</div></div><div style="' + s[2] + ';min-width:0;overflow-wrap:anywhere">' + s[3] + '</div></div>'; }).join('');
+
+  /* ---------- shapes (the same formula as src/lib/shapes.ts) ---------- */
+  var SHAPES = {
+    flower: { n: 8, rin: .76, m: 'fat', q: 1.7 }, clover4: { n: 4, rin: .68, m: 'fat', q: 2.4 },
+    sunny: { n: 8, rin: .84, m: 'thin', q: 1.5 }, cookie12: { n: 12, rin: .89, m: 'sin', q: 1 }
+  };
+  function shapeD(name, cx, cy, R) {
+    var s = SHAPES[name], d = '';
+    for (var k = 0; k < 144; k++) {
+      var th = k / 144 * Math.PI * 2, u = (1 + Math.cos(s.n * th)) / 2;
+      var f = s.m === 'fat' ? 1 - Math.pow(1 - u, s.q) : s.m === 'thin' ? Math.pow(u, s.q) : u;
+      var r = R * (s.rin + (1 - s.rin) * f), a = th - Math.PI / 2;
+      d += (k ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+    }
+    return d + 'Z';
+  }
+  $('shapes').innerHTML = [['flower', 'Backlog', 'Flower', 'var(--outline)'], ['clover4', 'Planned', 'Clover', 'var(--m-a)'], ['sunny', 'In progress', 'Sunny', 'var(--m-b)'], ['cookie12', 'Shipped', 'Cookie', 'var(--m-c)']].map(function (s) {
+    return '<div class="shape"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="' + s[3] + '" d="' + shapeD(s[0], 50, 50, 50) + '"/></svg><h3>' + s[1] + '</h3><span class="cap">' + s[2] + '</span></div>';
+  }).join('');
+  $('radii').innerHTML = [['4', 4], ['8', 8], ['12', 12], ['16', 16], ['28', 28], ['full', 999]].map(function (r) { return '<div class="rad"><i style="border-radius:' + r[1] + 'px"></i>' + r[0] + '</div>'; }).join('');
+
+  /* ---------- patterns and social ---------- */
+  var PATTERNS = [
+    ['roadmap-light', 'Roadmap, light', 'Rows of bars like a busy plan, mostly pale with a few brand colours.', '960px'],
+    ['roadmap-violet', 'Roadmap, violet', 'The same on the brand violet. Behind white text, faded.', '960px'],
+    ['roadmap-dark', 'Roadmap, dark', 'For dark slides and video.', '960px'],
+    ['shapes-light', 'Status shapes', 'Flower, clover, sunny and cookie, the four statuses.', '288px'],
+    ['shapes-violet', 'Status shapes, violet', 'Tone on tone, for quiet backgrounds.', '288px'],
+    ['marks-violet', 'Marks, violet', 'The mark itself, repeated. Stories, merch, the back of a card.', '336px'],
+    ['marks-light', 'Marks, light', 'The same, barely there.', '336px']
+  ];
+  $('patternGrid').innerHTML = PATTERNS.map(function (t) {
+    return '<div class="card"><div class="stage" style="background:url(patterns/' + t[0] + '.svg) 0 0/' + t[3] + ';min-height:160px"></div><h3>' + t[1] + '</h3><p class="sub">' + t[2] + '</p>' +
+      '<div class="dls"><a class="dl" href="patterns/' + t[0] + '.svg" download><span class="ms" aria-hidden="true">download</span>Tile, SVG</a><a class="dl" href="patterns/' + t[0] + '-2400.png" download><span class="ms" aria-hidden="true">download</span>2400 px</a></div></div>';
+  }).join('');
+  var SOCIAL = [
+    ['github-social-1280x640', 'GitHub social preview', '1280×640. Repository settings, Social preview.', 1],
+    ['x-header-1500x500', 'X header', '1500×500. Words sit right of the profile picture.', 1],
+    ['linkedin-banner-1584x396', 'LinkedIn banner', '1584×396. Company page or profile.', 1],
+    ['post-shipped-1080x1080', 'Shipped', '1080×1080. One shipped feature, with its votes.', 0],
+    ['post-changelog-1080x1350', 'What shipped this month', '1080×1350. Up to four changelog items.', 0],
+    ['story-vote-1080x1920', 'Vote on what\'s next', '1080×1920 story. Text stays clear of the top and bottom 300 px.', 0]
+  ];
+  function socialCard(t, i) {
+    return '<div class="card"' + (t[0].indexOf('linkedin') === 0 ? ' style="grid-column:1/-1"' : '') + '><a href="social/' + t[0] + '.png" download style="display:block"><img src="social/' + t[0] + '.png" alt="' + t[1] + '" style="width:100%;height:auto;display:block;border-radius:14px"></a><h3>' + t[1] + '</h3><p class="sub">' + t[2] + '</p></div>';
+  }
+  $('socialBanners').innerHTML = SOCIAL.filter(function (t) { return t[3]; }).map(socialCard).join('');
+  $('socialPosts').innerHTML = SOCIAL.filter(function (t) { return !t[3]; }).map(socialCard).join('');
+
+  /* ---------- voice ---------- */
+  var QUOTES = [
+    ['You were the 4th of 66 people to ask for this. Here\'s what changed, and a thank-you.', '"Your idea shipped" email'],
+    ['It isn\'t on the roadmap yet, and you\'ll hear from us either way.', 'Request received'],
+    ['Didn\'t ask for this? Ignore this email. Nothing happens, and your address isn\'t added to anything.', 'Confirm your email'],
+    ['Your request stays on the board, marked Not for now, so anyone can still find it and add their voice.', 'Request declined']
+  ];
+  $('quotes').innerHTML = QUOTES.map(function (q) { return '<div class="quote">' + q[0] + '<small>' + q[1] + '</small></div>'; }).join('');
+  var PAIRS = [
+    ['We\'ll email you once more, the day it ships.', 'You will be notified of any future status changes to this item.'],
+    ['One idea in one place means every vote counts towards the same thing.', 'Duplicate detected. Please upvote the existing request instead.'],
+    ['Dates can move. If they do, the roadmap shows it first.', 'Timelines are estimates and subject to change without notice.']
+  ];
+  $('pairs').innerHTML = PAIRS.map(function (p) { return '<div class="pair"><div class="w"><b>Write</b>' + p[0] + '</div><div class="n"><b>Not</b>' + p[1] + '</div></div>'; }).join('');
+
+  /* ---------- files ---------- */
+  var FILES = [
+    ['favicon/favicon.svg', 'Browser tab icon for modern browsers. Switches to the dark trio in dark mode. <code>&lt;link rel="icon" type="image/svg+xml"&gt;</code>', 'SVG'],
+    ['favicon/favicon.ico', 'Fallback tab icon, 16, 32 and 48 px. Serve it at <code>/favicon.ico</code>.', '16/32/48'],
+    ['favicon/apple-touch-icon.png', 'iPhone and iPad home screen. <code>&lt;link rel="apple-touch-icon"&gt;</code>', '180'],
+    ['favicon/icon-192.png', 'Web app manifest icon.', '192'],
+    ['favicon/icon-512.png', 'Web app manifest icon, and install screens.', '512'],
+    ['favicon/icon-maskable-512.png', 'Web app manifest, <code>"purpose": "maskable"</code>. Android crops it to any shape.', '512'],
+    ['png/ductmap-icon-1024.png', 'GitHub OAuth app logo, Vercel project, app directories. Full-bleed violet square.', '1024'],
+    ['png/ductmap-icon-512.png', 'The same, where 512 px is the limit.', '512'],
+    ['png/ductmap-google-oauth-120.png', 'Google Cloud OAuth consent screen (square, 120 px, well under 1 MB).', '120'],
+    ['png/ductmap-avatar-1024.png', 'Profile pictures that get cropped round: Vercel team, Resend, GitHub organisation, X, LinkedIn, Bluesky.', '1024'],
+    ['png/ductmap-avatar-512.png', 'The same, smaller. There is a 400 px one too.', '512'],
+    ['png/ductmap-avatar-light-1024.png', 'Light avatar, for places where the violet one feels too loud.', '1024'],
+    ['png/ductmap-icon-rounded-1024.png', 'Icon with the corners already rounded: README, docs, slides.', '1024'],
+    ['png/ductmap-icon-light-1024.png', 'Pale icon, for light layouts.', '1024'],
+    ['png/ductmap-mark-1024.png', 'The mark on transparent, for any upload that needs a plain image.', '1024'],
+    ['png/ductmap-mark-dark-1024.png', 'The same for dark backgrounds.', '1024'],
+    ['png/ductmap-lockup-1200.png', 'Email headers (Resend templates), README banner, partner listings.', '1200 wide'],
+    ['png/ductmap-lockup-dark-1200.png', 'The same for dark backgrounds. White and black versions are next to it.', '1200 wide'],
+    ['png/ductmap-stacked-800.png', 'Square-ish spaces: directories, slides, stickers.', '800 wide'],
+    ['og/ductmap-og.png', 'Link previews for ductmap.com: <code>og:image</code> and <code>twitter:image</code>.', '1200×630'],
+    ['social/github-social-1280x640.png', 'GitHub repository social preview.', '1280×640'],
+    ['social/x-header-1500x500.png', 'X profile header.', '1500×500'],
+    ['social/linkedin-banner-1584x396.png', 'LinkedIn company or profile banner.', '1584×396'],
+    ['patterns/roadmap-light.svg', 'Seamless pattern tile. Six more patterns are next to it, each with a 2400 px wallpaper.', 'SVG'],
+    ['png/ductmap-lockup-violet-1200.png', 'The lockup for violet backgrounds.', '1200 wide'],
+    ['logo/ductmap-lockup.svg', 'Master horizontal lockup. Also -dark, -violet, -black and -white.', 'SVG'],
+    ['logo/ductmap-stacked.svg', 'Master stacked lockup. Also -dark, -violet, -black and -white.', 'SVG'],
+    ['logo/ductmap-mark.svg', 'Master mark. Also -dark, -violet, -black and -white.', 'SVG']
+  ];
+  $('fileRows').innerHTML = FILES.map(function (f) {
+    var dark = /-dark|white/.test(f[0]);
+    return '<tr><td><div class="thumb' + (dark ? ' dk' : '') + '"><img src="' + f[0] + '" alt=""></div></td><td><a href="' + f[0] + '" download>' + f[0] + '</a></td><td>' + f[1] + '</td><td class="size">' + f[2] + '</td></tr>';
+  }).join('');
+
+  /* ---------- theme toggle ---------- */
+  var root = document.documentElement, btn = $('themeBtn');
+  function isDark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  function sync() { var d = isDark(); btn.firstChild.textContent = d ? 'light_mode' : 'dark_mode'; btn.setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme'); }
+  try { var saved = localStorage.getItem('dm-brand-theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+  btn.addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', next);
+    try { localStorage.setItem('dm-brand-theme', next); } catch (e) {}
+    sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

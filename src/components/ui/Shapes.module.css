@@ -1,0 +1,84 @@
+/* decorative shapes: big, bold and cropped by the block edge; they turn and morph while the block is hovered */
+.deco {
+  position: absolute;
+  z-index: -1;
+  color: var(--shape);
+  pointer-events: none;
+  overflow: visible;
+}
+.deco path,
+.shapeIcon path {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    d 0.7s var(--spring),
+    transform 1.4s var(--ease);
+}
+[data-morph]:hover .deco path {
+  d: var(--d2);
+  transform: rotate(40deg);
+}
+[data-morph]:hover .shapeIcon path {
+  d: var(--d2);
+  transform: rotate(45deg);
+}
+
+/* shape art */
+.art {
+  display: block;
+}
+.a {
+  fill: var(--strong);
+}
+.b {
+  fill: var(--shape);
+}
+.c {
+  fill: none;
+  stroke: var(--strong);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.d {
+  fill: var(--card);
+}
+.e {
+  fill: var(--mid);
+}
+.art g {
+  transition: transform 0.9s var(--spring);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.art path {
+  transition: d 0.7s var(--spring);
+}
+[data-morph]:hover .m1 {
+  transform: rotate(30deg);
+}
+[data-morph]:hover .m2 {
+  transform: translate(6px, -4px) rotate(-14deg);
+}
+[data-morph]:hover .m3 {
+  transform: translateY(-6px) scale(1.06);
+}
+[data-morph]:hover .mm {
+  d: var(--d2);
+}
+
+.empty {
+  display: block;
+  width: 132px;
+  height: 96px;
+  margin: 0 auto 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-morph]:hover .deco path,
+  [data-morph]:hover .shapeIcon path,
+  [data-morph]:hover .art g {
+    transform: none;
+  }
+}

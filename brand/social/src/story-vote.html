@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="size" content="1080x1920">
+<title>Story: vote on what we build next</title><link rel="stylesheet" href="social.css">
+<style>
+  /* Story (9:16). Instagram and others cover the top 250 px and bottom 300 px with their own controls. */
+  body { width: 1080px; height: 1920px; background: #5a3cf0; color: #fff; }
+  .pat { inset: 0; background: url(../../patterns/marks-violet.svg) 0 0 / 336px; }
+  .top { left: 0; right: 0; top: 300px; display: flex; justify-content: center; } .top img { height: 60px; display: block; }
+  h1 { left: 80px; right: 80px; top: 470px; text-align: center; font-size: 108px; line-height: 110px; font-weight: 650; letter-spacing: -.02em; }
+  .card { left: 80px; right: 80px; top: 860px; background: #fff; color: var(--ink); border-radius: 48px; padding: 48px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
+  .card .st { display: inline-flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 600; color: #3f00dc; background: var(--pri-c); border-radius: 999px; padding: 10px 22px 10px 12px; margin-bottom: 20px; }
+  .card .st svg { width: 32px; height: 32px; }
+  .card h2 { font-size: 52px; line-height: 58px; font-weight: 650; }
+  .card p { margin-top: 12px; font-size: 30px; line-height: 40px; color: var(--sub); font-weight: 450; }
+  .vote { display: grid; justify-items: center; gap: 6px; background: #5a3cf0; color: #fff; border-radius: 36px; padding: 26px 30px; font-size: 52px; font-weight: 650; line-height: 1; }
+  .vote small { font-size: 24px; font-weight: 600; color: #e5dfff; }
+  .vote svg { width: 40px; height: 40px; }
+  .card2 { left: 120px; right: 120px; top: 1290px; background: rgba(255,255,255,.16); border-radius: 40px; padding: 34px 40px; font-size: 34px; line-height: 44px; font-weight: 600; }
+  .foot { left: 0; right: 0; top: 1530px; text-align: center; font-size: 34px; font-weight: 600; color: #e5dfff; }
+</style></head><body>
+  <div class="abs pat"></div>
+  <div class="abs top"><img src="../../logo/ductmap-lockup-violet.svg" alt="Ductmap"></div>
+  <h1 class="abs">What should we build next?</h1>
+  <div class="abs card"><div><span class="st"><svg data-shape="flower" data-fill="#5a3cf0"></svg>Open request</span><h2>Slack alerts for new requests</h2><p>Post to a channel when someone asks for something.</p></div>
+    <div class="vote"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 5.5 19 14h-4.5v4.5h-5V14H5z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>128<small>votes</small></div></div>
+  <div class="abs card2">Every vote counts towards the same idea, and you'll hear from us the day it ships.</div>
+  <div class="abs foot">Vote on our roadmap: link in bio</div>
+<script src="social.js"></script></body></html>

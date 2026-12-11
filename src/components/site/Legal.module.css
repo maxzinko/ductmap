@@ -1,0 +1,218 @@
+/* Long-form pages (privacy, terms): a comfortable measure, clear headings, a table of contents beside the text. */
+
+.page {
+  padding-top: 56px;
+}
+.head {
+  max-width: 760px;
+}
+.head h1 {
+  margin-top: 12px;
+  font: 650 57px/64px var(--f);
+  letter-spacing: -0.025em;
+}
+.updated {
+  margin-top: 14px;
+  font: 500 14px/20px var(--f);
+  color: var(--on-s-v);
+}
+.lede {
+  margin-top: 18px;
+  font-size: 19px;
+  line-height: 29px;
+  color: var(--on-s-v);
+  max-width: 62ch;
+}
+
+.grid {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 68ch);
+  gap: 64px;
+  align-items: start;
+}
+.toc {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  border-radius: var(--r-xl);
+  background: var(--s-c);
+  padding: 20px 12px 14px;
+}
+.toc h2 {
+  padding: 0 10px;
+  font: 600 13px/18px var(--f);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-s-v);
+}
+.toc ol {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.toc a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: var(--r-m);
+  font: 500 14px/20px var(--f);
+  color: var(--on-s);
+  text-decoration: none;
+}
+.toc a:hover {
+  background: color-mix(in srgb, var(--on-s) 8%, transparent);
+}
+
+.prose {
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--on-s);
+}
+.prose section + section {
+  margin-top: 44px;
+}
+.prose h2 {
+  font: 650 28px/36px var(--f);
+  letter-spacing: -0.01em;
+}
+.prose h3 {
+  margin-top: 26px;
+  font: 650 19px/26px var(--f);
+}
+.prose p,
+.prose ul {
+  margin: 12px 0 0;
+}
+.prose ul {
+  padding-left: 22px;
+}
+.prose li + li {
+  margin-top: 8px;
+}
+.prose li::marker {
+  color: var(--pri);
+}
+.prose a {
+  color: var(--pri);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+.prose b {
+  font-weight: 600;
+}
+.prose code {
+  font: 500 14px/20px var(--mono);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--s-c);
+  overflow-wrap: anywhere;
+}
+
+.tableWrap {
+  margin-top: 16px;
+  overflow-x: auto;
+  border-radius: var(--r-li);
+}
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.table thead th {
+  padding: 0 14px 4px;
+  text-align: left;
+  font: 600 12px/16px var(--f);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-s-v);
+}
+.table tbody > tr > * {
+  background: var(--s-c);
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+.table tbody th {
+  font-weight: 500;
+  border-radius: var(--r-in) 0 0 var(--r-in);
+}
+.table tbody td:last-child {
+  border-radius: 0 var(--r-in) var(--r-in) 0;
+  white-space: nowrap;
+}
+.table tbody th code {
+  background: var(--s-highest);
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .toc {
+    position: static;
+    max-width: 68ch;
+  }
+  .prose {
+    max-width: 68ch;
+  }
+}
+@media (max-width: 680px) {
+  .page {
+    padding-top: 32px;
+  }
+  .head h1 {
+    font-size: 40px;
+    line-height: 46px;
+  }
+  .lede {
+    font-size: 17px;
+    line-height: 26px;
+  }
+  .grid {
+    margin-top: 32px;
+  }
+  .prose {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .prose h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  /* the cookie table becomes a stack of cards: name, then what it does, then how long */
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tbody > tr {
+    margin-top: 3px;
+    border-radius: var(--r-l);
+    background: var(--s-c);
+    padding: 12px 14px;
+  }
+  .table tbody > tr > * {
+    background: none;
+    padding: 0;
+    border-radius: 0 !important;
+  }
+  .table tbody td {
+    margin-top: 4px;
+    white-space: normal !important;
+  }
+  .table tbody td:last-child {
+    color: var(--on-s-v);
+    font-size: 14px;
+  }
+}

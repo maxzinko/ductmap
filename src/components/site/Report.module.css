@@ -1,0 +1,179 @@
+/* /report: a short form on Ductmap's own site, at a reading width. */
+
+.page {
+  padding-top: 56px;
+  padding-bottom: 96px;
+}
+.head {
+  max-width: 640px;
+}
+.head h1 {
+  margin-top: 12px;
+  font: 650 57px/64px var(--f);
+  letter-spacing: -0.025em;
+}
+.lede {
+  margin-top: 18px;
+  font-size: 19px;
+  line-height: 29px;
+  color: var(--on-s-v);
+}
+.lede a,
+.foot a {
+  color: var(--pri);
+}
+
+.form {
+  margin-top: 40px;
+  max-width: 640px;
+  display: grid;
+  gap: 20px;
+}
+/* the floating labels sit on the page's own surface */
+.form .field {
+  --tf-bg: var(--surface);
+}
+
+.reasons {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 2px;
+}
+.reasons legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font: 600 16px/24px var(--f);
+}
+.rad {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  border-radius: var(--r-m);
+  cursor: pointer;
+}
+.rad:hover {
+  background: color-mix(in srgb, var(--on-s) 5%, transparent);
+}
+.rad input {
+  appearance: none;
+  margin: 1px 0 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--on-s-v);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: transparent;
+}
+.rad input:checked {
+  border-color: var(--pri);
+}
+.rad input:checked::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pri);
+}
+.rad input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.rad b {
+  display: block;
+  font: 500 15px/20px var(--f);
+}
+.rad small {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-s-v);
+}
+
+.hint {
+  margin-top: -12px;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-s-v);
+}
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.error {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  border-radius: var(--r-l);
+  background: var(--err-c);
+  color: var(--on-err-c);
+  font-size: 14px;
+  line-height: 20px;
+}
+.error > svg {
+  flex: none;
+  font-size: 20px;
+}
+.actions {
+  display: flex;
+}
+
+.done {
+  margin-top: 40px;
+  max-width: 640px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 24px;
+  border-radius: var(--r-xl);
+  background: var(--s-c);
+}
+.done > svg {
+  flex: none;
+  font-size: 28px;
+  color: var(--pri);
+}
+.done h2 {
+  font: 600 22px/28px var(--f);
+}
+.done p {
+  margin-top: 6px;
+  color: var(--on-s-v);
+}
+
+.foot {
+  margin-top: 32px;
+  max-width: 640px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-s-v);
+}
+
+@media (max-width: 680px) {
+  .page {
+    padding-top: 32px;
+    padding-bottom: 64px;
+  }
+  .head h1 {
+    font-size: 40px;
+    line-height: 46px;
+  }
+  .lede {
+    font-size: 17px;
+    line-height: 26px;
+  }
+  .actions > button {
+    flex: 1;
+  }
+}

@@ -1,0 +1,40 @@
+/* The brand trio on light, and lifted for dark (brand/index.html, "Versions"). */
+.lockup {
+  display: inline-flex;
+  align-items: flex-start;
+}
+.word {
+  display: flex;
+}
+.word svg {
+  display: block;
+}
+
+.mark,
+.lockup {
+  flex: none;
+  --dm-a: #5a3cf0;
+  --dm-b: #f2a33a;
+  --dm-c: #2e9b5a;
+}
+
+:global(:root[data-theme="dark"]) .mark,
+:global(:root[data-theme="dark"]) .lockup {
+  --dm-a: #aca0fb;
+  --dm-b: #f3bf48;
+  --dm-c: #82b97a;
+}
+
+.mark {
+  display: block;
+}
+
+.a {
+  fill: var(--dm-a);
+}
+.b {
+  fill: var(--dm-b);
+}
+.c {
+  fill: var(--dm-c);
+}

@@ -1,0 +1,20 @@
+.icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  font-size: 20px;
+  fill: currentColor;
+  flex: none;
+  user-select: none;
+}
+/* the FILL axis, as a crossfade between the outlined and filled drawings */
+.o,
+.f {
+  transition: opacity 0.3s var(--ease);
+}
+.o {
+  opacity: calc(1 - var(--icon-fill, 0));
+}
+.f {
+  opacity: var(--icon-fill, 0);
+}

@@ -1,0 +1,231 @@
+/* Plan & billing (prototypes/34: R.billing, upCard) */
+.plan {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 24px 24px 22px;
+  border-radius: var(--r-xl);
+  background: var(--fill);
+  color: var(--ink);
+}
+.plan .deco {
+  top: -54px;
+  right: -44px;
+  width: 200px;
+  height: 200px;
+}
+.planK {
+  font: 500 13px/18px var(--f);
+  color: var(--sub);
+  letter-spacing: 0.02em;
+}
+.planN {
+  margin-top: 2px;
+  font: 650 45px/52px var(--f);
+  letter-spacing: -0.02em;
+  font-variation-settings: "ROND" 100;
+}
+.list {
+  margin: 12px 0 0;
+  padding: 0 140px 0 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.list svg {
+  font-size: 18px;
+  color: var(--strong);
+}
+.acts {
+  margin-top: 16px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.planNote {
+  margin-top: 12px;
+}
+
+.up {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 24px;
+  border-radius: var(--r-xl);
+  background: var(--row);
+  box-shadow: inset 0 0 0 2px var(--pri);
+}
+.upTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.upTop h4 {
+  margin: 0;
+  font: 650 24px/32px var(--f);
+  font-variation-settings: "ROND" 100;
+}
+.upTop p {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-s-v);
+}
+.price {
+  margin-top: 18px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.price b {
+  font: 650 57px/1 var(--f);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "ROND" 100;
+}
+.price span {
+  font: 500 16px/24px var(--f);
+  color: var(--on-s-v);
+}
+.price .save {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-s);
+  background: var(--pri-c);
+  color: var(--on-pri-c);
+  font: 600 12px/16px var(--f);
+}
+.founding {
+  margin-top: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 16px 12px 12px;
+  border-radius: var(--r-li);
+  background: var(--ter-c);
+  color: var(--on-ter-c);
+  font-size: 14px;
+  line-height: 20px;
+}
+.founding svg {
+  flex: none;
+  font-size: 22px;
+  --icon-fill: 1;
+}
+.founding b {
+  font-weight: 650;
+}
+.incl {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+.incl li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.incl svg {
+  flex: none;
+  font-size: 20px;
+  color: var(--pri);
+  margin-top: 1px;
+}
+.soon {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--r-s);
+  background: var(--s-c);
+  color: var(--on-s-v);
+  font: 600 11px/16px var(--f);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+:root[data-theme="dark"] .soon {
+  background: var(--s-high);
+}
+.cta {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.cta small {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-s-v);
+}
+
+.inv {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 10px 10px 16px;
+}
+.inv .ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--s-c);
+  color: var(--on-s-v);
+  font-size: 20px;
+}
+:root[data-theme="dark"] .inv .ic {
+  background: var(--s-high);
+}
+.inv b {
+  display: block;
+  font: 500 15px/22px var(--f);
+}
+.inv small {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-s-v);
+}
+.inv .amt {
+  font: 600 15px/22px var(--f);
+  font-variant-numeric: tabular-nums;
+}
+.foot {
+  margin-top: 12px;
+}
+
+@media (max-width: 680px) {
+  .list {
+    padding-right: 60px;
+  }
+  .price b {
+    font-size: 45px;
+  }
+  .incl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inv {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+  .inv .amt {
+    display: none;
+  }
+}

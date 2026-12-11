@@ -1,0 +1,25 @@
+/* avatars (admin only, prototype 30): initials on a tonal circle, one palette per person */
+.av {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--av, 28px);
+  height: var(--av, 28px);
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+  font: 650 var(--avf, 11px) / 1 var(--f);
+  letter-spacing: 0.02em;
+  font-variation-settings: "ROND" 100;
+  object-fit: cover;
+}
+/* overlapping avatars (voters): each one ringed in the surface it sits on, --ring */
+.stack {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 8px;
+}
+.stack > .av {
+  margin-left: -8px;
+  box-shadow: 0 0 0 2px var(--ring, var(--card, var(--row)));
+}

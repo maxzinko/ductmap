@@ -1,0 +1,39 @@
+.bar {
+  position: fixed;
+  z-index: 200;
+  left: 24px;
+  bottom: 64px;
+  max-width: min(460px, calc(100vw - 32px));
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 6px 16px;
+  border-radius: var(--r-xs);
+  background: var(--inv-s);
+  color: var(--inv-on-s);
+  font: 400 14px/20px var(--f);
+  box-shadow: var(--e3);
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.45s var(--spring);
+}
+.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.msg {
+  flex: 1;
+  padding: 8px 8px 8px 0;
+}
+@media (max-width: 680px) {
+  .bar {
+    left: 16px;
+    right: 16px;
+    bottom: 64px;
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "//": "Vercel CI runs every task tagged \"ci\" on each push to the private repo. Locally, keep using npm scripts.",
+  "tasks": {
+    "lint": {
+      "inputs": ["$TURBO_DEFAULT$", "!prototypes/**"],
+      "tags": ["ci"]
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_DEFAULT$", "!prototypes/**"],
+      "outputs": [".next/types/**"],
+      "tags": ["ci"]
+    },
+    "test": {
+      "inputs": ["$TURBO_DEFAULT$", "!prototypes/**"],
+      "tags": ["ci"]
+    },
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", "!prototypes/**"],
+      "outputs": [".next/**", "!.next/cache/**"],
+      "tags": ["ci"]
+    }
+  }
+}

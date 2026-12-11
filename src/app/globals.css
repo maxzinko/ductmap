@@ -1,0 +1,328 @@
+/*
+ * Design tokens and base styles for the public board page (Material 3 Expressive, from prototype 29).
+ * Component styles live next to their components as CSS Modules.
+ */
+
+/* ============ M3 colour tokens ============
+   The defaults below are Harbor's (Vibrant scheme from seed #5a3cf0). Each board overrides them with tokens generated
+   from its brand colour (src/lib/palette.ts), so this block only shows before a board is known. */
+:root {
+  --surface: #fcf8ff;
+  --s-lowest: #ffffff;
+  --s-low: #f6f1ff;
+  --s-c: #f1ecfb;
+  --s-high: #ebe6f5;
+  --s-highest: #e5e0ef;
+  --on-s: #1c1a25;
+  --on-s-v: #474553;
+  --outline: #787585;
+  --outline-v: #c9c4d6;
+  --pri: #572fff;
+  --on-pri: #ffffff;
+  --pri-c: #e4dfff;
+  --on-pri-c: #3f00dc;
+  --sec-c: #e2d4fb;
+  --on-sec-c: #3a2d4c;
+  --ter-c: #f9d8ff;
+  --on-ter-c: #5b3a66;
+  --inv-s: #312f3a;
+  --inv-on-s: #f3eefd;
+  --inv-pri: #c7bfff;
+  --err: #ba1a1a;
+  --err-c: #ffdad6;
+  --on-err-c: #93000a;
+  --on-err: #ffffff; /* not brand-dependent, so not in palette.ts */
+
+  --bg: var(--s-low); /* the page: tinted neutral surface */
+  --bar: var(--s-c); /* top app bar once scrolled */
+  --row: var(--s-lowest); /* list rows, rail cards */
+  --dlg: var(--s-high); /* dialogs */
+  --tile: var(--s-lowest); /* tiles inside dialogs */
+  --focus: var(--pri);
+  --scrim: rgba(18, 16, 30, 0.4);
+
+  --e1: 0 1px 2px rgba(20, 16, 40, 0.18), 0 1px 3px 1px rgba(20, 16, 40, 0.08);
+  --e2: 0 1px 2px rgba(20, 16, 40, 0.2), 0 2px 6px 2px rgba(20, 16, 40, 0.1);
+  --e3: 0 1px 3px rgba(20, 16, 40, 0.2), 0 4px 8px 3px rgba(20, 16, 40, 0.1);
+
+  --f: var(--font-sans), "Google Sans", Roboto, ui-sans-serif, system-ui, sans-serif;
+
+  /* M3 easing + springs (spring curves sampled into linear(): fast damping .6, default .8, bouncy .5) */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-dec: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+  --spring-fast: linear(0, 0.056, 0.19, 0.362, 0.539, 0.703, 0.84, 0.945, 1.02, 1.066, 1.089, 1.095, 1.089, 1.075, 1.059, 1.042, 1.027, 1.014, 1.004, 0.998, 0.993, 0.991, 0.991, 0.992, 0.993, 0.995, 0.996, 0.998, 0.999, 1);
+  --spring: linear(0, 0.031, 0.109, 0.212, 0.324, 0.438, 0.544, 0.64, 0.723, 0.794, 0.852, 0.898, 0.934, 0.961, 0.981, 0.995, 1.005, 1.011, 1.014, 1.015, 1.015, 1.014, 1.013, 1.011, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1);
+  --spring-bouncy: linear(0, 0.08, 0.269, 0.501, 0.726, 0.912, 1.047, 1.127, 1.16, 1.158, 1.133, 1.097, 1.059, 1.026, 1, 0.984, 0.975, 0.974, 0.976, 0.982, 0.988, 0.994, 0.998, 1.002, 1.004, 1.004, 1.004, 1.003, 1.002, 1.001, 1);
+
+  /* M3 corner tokens */
+  --r-xs: 4px;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-li: 20px;
+  --r-xl: 28px;
+  --r-in: 6px; /* inner corners of grouped lists */
+
+  /* the page's content column */
+  --page-max: 1376px;
+  --gutter: 32px;
+}
+:root[data-theme="dark"] {
+  --surface: #13121c;
+  --s-lowest: #0e0d17;
+  --s-low: #1c1a25;
+  --s-c: #201e29;
+  --s-high: #2a2933;
+  --s-highest: #35333f;
+  --on-s: #e5e0ef;
+  --on-s-v: #c9c4d6;
+  --outline: #928f9f;
+  --outline-v: #474553;
+  --pri: #c7bfff;
+  --on-pri: #2a009f;
+  --pri-c: #3f00dc;
+  --on-pri-c: #e4dfff;
+  --sec-c: #4f4161;
+  --on-sec-c: #eddcff;
+  --ter-c: #5b3a66;
+  --on-ter-c: #f9d8ff;
+  --inv-s: #e5e0ef;
+  --inv-on-s: #312f3a;
+  --inv-pri: #572fff;
+  --err: #ffb4ab;
+  --err-c: #93000a;
+  --on-err-c: #ffdad6;
+  --on-err: #690005;
+
+  --bg: var(--surface);
+  --bar: var(--s-c);
+  --row: var(--s-c);
+  --dlg: var(--s-high);
+  --tile: var(--s-c);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  --e1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px 1px rgba(0, 0, 0, 0.2);
+  --e2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px 2px rgba(0, 0, 0, 0.2);
+  --e3: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 8px 3px rgba(0, 0, 0, 0.25);
+
+  color-scheme: dark;
+}
+@media (max-width: 900px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+
+/* ============ tonal palettes ============
+   Status blocks, chips and releases take one of eight fixed M3 tonal palettes (HCT tones 10–99), independent of the
+   brand colour. `data-tone` sets the tones and the roles derived from them on the same element:
+   fill = *-container, ink = on-*-container, sub = on-container variant, strong = the palette's "primary",
+   card = surface inside the block, shape = decorative shape tone, tonal = tonal buttons inside the block. */
+[data-tone="gray"] { --t10: #181c20; --t20: #2d3135; --t25: #383c40; --t30: #44474c; --t40: #5b5f63; --t50: #74777c; --t60: #8e9196; --t70: #a9abb1; --t80: #c4c6cc; --t90: #e0e2e8; --t95: #eff1f6; --t99: #fcfcff; }
+[data-tone="violet"] { --t10: #190261; --t20: #2f2176; --t25: #3a2e81; --t30: #463a8d; --t40: #5e52a7; --t50: #776cc2; --t60: #9185de; --t70: #aca0fb; --t80: #c8bfff; --t90: #e5deff; --t95: #f4eeff; --t99: #fffbff; }
+[data-tone="blue"] { --t10: #001c38; --t20: #00325b; --t25: #003d6d; --t30: #004880; --t40: #24609d; --t50: #427ab8; --t60: #5e93d3; --t70: #7aaef0; --t80: #a1c9ff; --t90: #d3e4ff; --t95: #eaf1ff; --t99: #fdfcff; }
+[data-tone="cyan"] { --t10: #002022; --t20: #00363b; --t25: #004248; --t30: #004f55; --t40: #086970; --t50: #318289; --t60: #4f9ca4; --t70: #6bb7bf; --t80: #87d3db; --t90: #a3eff7; --t95: #c8faff; --t99: #f4feff; }
+[data-tone="green"] { --t10: #002203; --t20: #023909; --t25: #114514; --t30: #1e511e; --t40: #376934; --t50: #4f834a; --t60: #689e62; --t70: #82b97a; --t80: #9cd593; --t90: #b8f1ad; --t95: #c9ffbe; --t99: #f6ffef; }
+[data-tone="amber"] { --t10: #261900; --t20: #402d00; --t25: #4e3800; --t30: #5c4300; --t40: #795900; --t50: #987100; --t60: #b7890e; --t70: #d5a42e; --t80: #f3bf48; --t90: #ffdea0; --t95: #ffefd5; --t99: #fffbff; }
+[data-tone="orange"] { --t10: #301400; --t20: #4f2500; --t25: #5f2e00; --t30: #703700; --t40: #944b00; --t50: #b6600e; --t60: #d67929; --t70: #f69341; --t80: #ffb783; --t90: #ffdcc5; --t95: #ffede3; --t99: #fffbff; }
+[data-tone="pink"] { --t10: #3d0026; --t20: #59163c; --t25: #672147; --t30: #742d53; --t40: #91446c; --t50: #ae5c85; --t60: #cc759f; --t70: #ea8fba; --t80: #ffafd3; --t90: #ffd8e7; --t95: #ffecf2; --t99: #fffbff; }
+[data-tone] {
+  --fill: var(--t90); --ink: var(--t10); --sub: var(--t30);
+  --strong: var(--t40); --on-strong: #ffffff;
+  --card: var(--t99); --ct: var(--t10); --cs: var(--t30);
+  --shape: var(--t80); --shape-2: var(--t95); --mid: var(--t70);
+  --tonal: var(--t80); --on-tonal: var(--t10);
+  --vote: var(--t90); --line-s: var(--t50);
+  --focus: var(--t40);
+}
+:root[data-theme="dark"] [data-tone] {
+  --fill: var(--t30); --ink: var(--t90); --sub: var(--t80);
+  --strong: var(--t80); --on-strong: var(--t20);
+  --card: var(--t20); --ct: var(--t90); --cs: var(--t80);
+  --shape: var(--t40); --shape-2: var(--t25); --mid: var(--t50);
+  --tonal: var(--t40); --on-tonal: var(--t90);
+  --vote: var(--t30); --line-s: var(--t70);
+  --focus: var(--t80);
+}
+
+/* ============ base ============ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  /* in-page jumps (#entry-…) land below the sticky top bar */
+  scroll-padding-top: 96px;
+}
+/* sticky footer: the page is a column at least one viewport tall, main takes the spare height */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--on-s);
+  font: 400 15px/1.5 var(--f);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  transition: background-color 0.3s var(--ease);
+}
+/* an open dialog holds the page still. (On body, not html: body's overflow then still belongs to the viewport, so
+   the sticky top bar stays put.) */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-variation-settings: "ROND" 100;
+  text-wrap: balance;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+svg {
+  flex: none;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ============ shared utilities ============ */
+/* visually hidden, still read by screen readers */
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* State layer (M3): an overlay in the content colour, hover 8%, focus 10%, pressed 10%, plus a press ripple
+   (components/ui/Ripples.tsx). `.sl--soft` is the quieter one for whole cards, which light up when their link has
+   keyboard focus. */
+.sl {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s linear;
+  z-index: -1;
+}
+.sl:not(.sl--soft):hover::before {
+  opacity: 0.08;
+}
+.sl:not(.sl--soft):focus-visible::before,
+.sl:not(.sl--soft):active::before {
+  opacity: 0.1;
+}
+.sl--soft:hover::before {
+  opacity: 0.05;
+}
+.sl--soft:has(:focus-visible)::before {
+  opacity: 0.1;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: -1;
+  transform: scale(0);
+  animation: ripple 0.55s var(--ease) forwards;
+}
+@keyframes ripple {
+  60% {
+    opacity: 0.12;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* a jump target (a release, a request) flashes once when you land on it */
+.flash {
+  animation: flash 1.4s var(--ease);
+}
+@keyframes flash {
+  0%,
+  40% {
+    box-shadow: 0 0 0 4px var(--pri);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* smooth colour change when the visitor switches theme (not on load) */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    fill 0.22s ease,
+    stroke 0.22s ease,
+    box-shadow 0.22s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .ripple {
+    display: none;
+  }
+}

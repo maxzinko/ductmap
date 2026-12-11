@@ -1,0 +1,612 @@
+/* The visitor email ask (prototype 38 #vote-confirm): the steps, the phone bottom sheet and the desktop popover. */
+
+/* ---------- the steps (email, code, done), wherever they're shown ---------- */
+.ask {
+  --tf-bg: var(--dlg);
+}
+.ask h2 {
+  font: 650 24px/32px var(--f);
+  outline: none;
+}
+.sub {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--on-s-v);
+  text-wrap: pretty;
+}
+.sub b {
+  color: var(--on-s);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* a step's content eases in when the step changes */
+.swap > * {
+  animation: stepIn 0.38s var(--ease-dec) both;
+}
+.swap > :nth-child(2) {
+  animation-delay: 0.03s;
+}
+.swap > :nth-child(3) {
+  animation-delay: 0.06s;
+}
+.swap > :nth-child(n + 4) {
+  animation-delay: 0.09s;
+}
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+/* the sheet stacks full-width buttons for thumbs */
+.shActs {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+.shActs > :not(:first-child) {
+  justify-self: center;
+}
+.block {
+  width: 100%;
+}
+.fine {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-s-v);
+}
+.fine > svg {
+  flex: none;
+  font-size: 18px;
+  color: var(--pri);
+}
+
+/* M3 outlined email field with a mail icon and a supporting line that turns into the error */
+.tf {
+  position: relative;
+  display: block;
+  margin-top: 18px;
+}
+.tf input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 16px 16px 48px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--on-s);
+  box-shadow: inset 0 0 0 1px var(--outline);
+  font: 400 16px/24px var(--f);
+  outline: none;
+  transition: box-shadow 0.15s var(--ease);
+}
+.tf input:hover {
+  box-shadow: inset 0 0 0 1px var(--on-s);
+}
+.tf input:focus {
+  box-shadow: inset 0 0 0 2px var(--pri);
+}
+.tf input::placeholder {
+  color: transparent;
+  transition: color 0.15s var(--ease);
+}
+.tf input:focus::placeholder {
+  color: var(--on-s-v);
+}
+.tf input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--err);
+}
+.tf > svg {
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  font-size: 22px;
+  color: var(--on-s-v);
+  pointer-events: none;
+}
+.tfL {
+  position: absolute;
+  left: 44px;
+  top: 28px;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  pointer-events: none;
+  background: var(--tf-bg);
+  color: var(--on-s-v);
+  font: 400 16px/24px var(--f);
+  border-radius: 4px;
+  transition:
+    top 0.2s var(--ease),
+    left 0.2s var(--ease),
+    font-size 0.2s var(--ease),
+    line-height 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.tf input:focus ~ .tfL,
+.tf input:not(:placeholder-shown) ~ .tfL {
+  top: 0;
+  left: 12px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.tf input:focus ~ .tfL {
+  color: var(--pri);
+}
+.tf input[aria-invalid="true"] ~ .tfL {
+  color: var(--err);
+}
+.sup {
+  display: block;
+  min-height: 20px;
+  padding: 4px 16px 0;
+  font: 400 12px/16px var(--f);
+  color: var(--on-s-v);
+}
+.supErr {
+  color: var(--err);
+}
+
+/* the 6-digit code: paste anywhere, each box moves on as it fills */
+.code {
+  --raise: var(--s-lowest);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 48px));
+  gap: 6px;
+  justify-content: start;
+  margin-top: 18px;
+}
+:root[data-theme="dark"] .code {
+  --raise: var(--s-c);
+}
+.sheetMode .code {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 400px;
+}
+.code input {
+  width: 100%;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-m);
+  text-align: center;
+  caret-color: var(--pri);
+  background: var(--raise);
+  color: var(--on-s);
+  box-shadow: inset 0 0 0 1px var(--outline-v);
+  font: 600 24px/1 var(--f);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition:
+    box-shadow 0.15s var(--ease),
+    border-radius 0.45s var(--spring),
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.sheetMode .code input {
+  height: 60px;
+}
+.code input:hover {
+  box-shadow: inset 0 0 0 1px var(--on-s-v);
+}
+.code input:focus {
+  box-shadow: inset 0 0 0 2px var(--pri);
+  border-radius: var(--r-l);
+}
+.code input:not(:placeholder-shown) {
+  background: var(--pri-c);
+  color: var(--on-pri-c);
+  box-shadow: none;
+}
+.code input:not(:placeholder-shown):focus {
+  box-shadow: inset 0 0 0 2px var(--pri);
+}
+.code.err input {
+  background: var(--err-c);
+  color: var(--on-err-c);
+  box-shadow: inset 0 0 0 2px var(--err);
+}
+.code.err {
+  animation: shake 0.42s var(--ease);
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+.code input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.code.busy input:disabled {
+  opacity: 1;
+}
+.codeSup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-s-v);
+}
+.codeSup > svg {
+  flex: none;
+  font-size: 20px;
+}
+.codeSup.supErr {
+  color: var(--err);
+}
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 8px;
+  margin-left: -14px;
+}
+.spin {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  animation: spin 1.4s linear infinite;
+}
+.codeSup .spin {
+  color: var(--pri);
+}
+.spin circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 20 60;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* "Vote counted": a bold shape with a check beside the heading */
+.done {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.done + .sub {
+  margin-top: 12px;
+}
+.done ~ .acts,
+.done ~ .shActs {
+  margin-top: 20px;
+}
+.shp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  color: var(--on-strong);
+}
+.sheetMode .shp {
+  width: 56px;
+  height: 56px;
+}
+.shp > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--strong);
+  overflow: visible;
+}
+.shp > svg:last-child {
+  position: relative;
+  font-size: 30px;
+  --icon-fill: 1;
+}
+.shpBig {
+  width: 88px;
+  height: 88px;
+  margin-bottom: 22px;
+}
+.shpBig > svg:last-child {
+  font-size: 40px;
+}
+
+/* ---------- desktop (> 680px): a popover under the vote button's row ---------- */
+.pop {
+  position: fixed;
+  z-index: 95;
+  top: 0;
+  left: 0;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  padding: 20px 20px 18px;
+  border-radius: var(--r-xl);
+  background: var(--dlg);
+  color: var(--on-s);
+  box-shadow: var(--e3);
+  opacity: 0;
+  transform: scale(0.94);
+  transform-origin: var(--ox, 0) var(--oy, 0);
+  transition:
+    opacity 0.18s var(--ease),
+    transform 0.4s var(--spring);
+  --card: var(--tile);
+}
+.pop[data-open] {
+  opacity: 1;
+  transform: none;
+}
+/* a caret that points at the vote button */
+.pop::before {
+  content: "";
+  position: absolute;
+  left: var(--cx, 28px);
+  top: -7px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  background: inherit;
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.pop[data-side="above"]::before {
+  top: auto;
+  bottom: -7px;
+}
+.pop h2 {
+  padding-right: 36px;
+  font-size: 22px;
+  line-height: 28px;
+}
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+
+/* ---------- phone (<= 680px): an M3 modal bottom sheet ----------
+   A native modal <dialog>: the page behind is inert and holds still, Escape closes it. It slides up on a spring over a
+   scrim; drag it down (touch or mouse) or tap the scrim to dismiss. --kb and --vvh come from visualViewport, so with
+   the on-screen keyboard up it sits on top of the keyboard and is never taller than what's visible. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--on-s);
+  /* clip, not hidden: a hidden overflow still scrolls when something inside is focused or scrolled into view, and the
+     surface carried on below the panel (::after) would let the whole sheet ride up */
+  overflow: clip;
+  --kb: 0px;
+  --vvh: 100dvh;
+  --drag: 0px;
+}
+.sheet::backdrop {
+  background: transparent;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sheet[data-open] .scrim {
+  opacity: 1;
+}
+.panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--kb);
+  max-width: 640px;
+  max-height: calc(var(--vvh) - 24px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--dlg);
+  color: var(--on-s);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  box-shadow: var(--e3);
+  transform: translateY(calc(100% + 48px));
+  transition:
+    transform 0.56s var(--spring),
+    bottom 0.2s var(--ease);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  --card: var(--tile);
+}
+/* the same surface carries on below the panel, so the spring's small overshoot never shows a gap */
+.panel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  height: 96px;
+  background: inherit;
+}
+.sheet[data-open] .panel {
+  transform: translateY(var(--drag));
+}
+.sheet[data-dragging] .panel,
+.sheet[data-dragging] .scrim {
+  transition: none;
+}
+.sheet[data-dragging] .panel {
+  cursor: grabbing;
+}
+.sheet[data-closing] .panel {
+  transition: transform 0.24s cubic-bezier(0.3, 0, 0.8, 0.15); /* M3 emphasized accelerate */
+}
+.sheet[data-closing="flung"] .panel {
+  transition: transform 0.26s cubic-bezier(0.2, 0.6, 0.35, 1); /* keeps the flick's speed */
+}
+.sheet[data-closing] .scrim {
+  transition-duration: 0.24s;
+}
+.panel input,
+.panel textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* M3 drag handle: 32 x 4 on a 48px target; also a Close button for keyboards and screen readers */
+.grab {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 36px;
+  margin-bottom: -6px;
+  border-radius: 999px;
+  cursor: grab;
+  touch-action: none;
+}
+.grab:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -4px;
+}
+.grab span {
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--on-s-v);
+  opacity: 0.4;
+  transition:
+    opacity 0.15s,
+    width 0.3s var(--spring-fast);
+}
+.grab:hover span,
+.sheet[data-dragging] .grab span {
+  opacity: 0.7;
+}
+.sheet[data-dragging] .grab span {
+  width: 40px;
+}
+.body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.body[data-sizing] {
+  overflow-y: hidden;
+  transition: height 0.5s var(--spring);
+}
+.sheet[data-scrolls] .body {
+  touch-action: pan-y;
+}
+.in {
+  padding: 18px 24px max(24px, calc(env(safe-area-inset-bottom) + 12px));
+}
+.sheet[data-kb] .in {
+  padding-bottom: 16px;
+}
+/* what it's about, on a tonal chip that stays put while the steps change under it */
+.head {
+  flex: none;
+  padding: 10px 24px 0;
+}
+.ctx {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border-radius: var(--r-li);
+  background: var(--fill);
+  color: var(--ink);
+}
+.ctx .ic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-m);
+  display: grid;
+  place-items: center;
+  background: var(--strong);
+  color: var(--on-strong);
+  transition: border-radius 0.5s var(--spring);
+}
+.ctx .ic > svg {
+  font-size: 22px;
+  --icon-fill: 1;
+}
+.ctx[data-on] .ic {
+  border-radius: 50%;
+}
+.ctx small {
+  display: block;
+  font: 500 12px/16px var(--f);
+  letter-spacing: 0.02em;
+  color: var(--sub);
+}
+.ctx b {
+  display: block;
+  font: 600 15px/20px var(--f);
+}
+
+/* ---------- inside a dialog (the Submit dialog's last step, the expired link) ---------- */
+.dialogMode {
+  padding: 24px;
+}
+.expired {
+  max-width: 480px;
+}
+.expired .dialogMode {
+  padding-top: 32px;
+}
+@media (max-width: 680px) {
+  .code {
+    gap: 5px;
+  }
+  .dialogMode {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap > * {
+    animation: none;
+  }
+}

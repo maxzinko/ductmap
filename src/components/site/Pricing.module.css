@@ -1,0 +1,850 @@
+/* The cloud's pricing page (prototype 36): billing toggle, founding banner, the two cloud plan cards with a self-host
+   line under them, the two perks, the comparison table (Free and Pro, one line per cell) and the FAQ. */
+
+.page {
+  --plans-w: 1080px;
+}
+
+/* rolling numbers */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.roll > span {
+  display: inline-block;
+}
+.up {
+  animation: inUp 0.4s var(--spring-fast);
+}
+.down {
+  animation: inDown 0.4s var(--spring-fast);
+}
+@keyframes inUp {
+  from {
+    transform: translateY(90%);
+    opacity: 0;
+  }
+}
+@keyframes inDown {
+  from {
+    transform: translateY(-90%);
+    opacity: 0;
+  }
+}
+
+/* ============ hero ============ */
+.ph {
+  padding: 56px 0 0;
+  text-align: center;
+}
+.ph h1 {
+  margin: 12px auto 0;
+  font: 650 68px/74px var(--f);
+  letter-spacing: -0.03em;
+  max-width: 15ch;
+}
+.lede {
+  margin: 18px auto 0;
+  font-size: 19px;
+  line-height: 29px;
+  color: var(--on-s-v);
+  max-width: 58ch;
+}
+.trialNote {
+  margin: 18px auto 0;
+  max-width: 62ch;
+  display: inline-flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 16px 10px 12px;
+  border-radius: var(--r-l);
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+}
+.trialNote > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.tog {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+}
+.toggle > button {
+  height: 48px;
+  padding: 0 24px;
+  font-size: 15px;
+}
+.toggleChip {
+  margin-left: 8px;
+  font: 600 12px/16px var(--f);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ter-c);
+  color: var(--on-ter-c);
+}
+
+/* founding price: a pink banner above the plans */
+.fb {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  max-width: var(--plans-w);
+  margin: 36px auto 0;
+  border-radius: var(--r-xl);
+  background: var(--fill);
+  color: var(--ink);
+  padding: 22px 28px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  text-align: left;
+}
+.fbD {
+  width: 200px;
+  height: 200px;
+  right: -60px;
+  top: -90px;
+}
+.fbIc {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  color: var(--on-strong);
+  --icon-fill: 1;
+}
+.fbIc > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fbIc > svg:first-child path {
+  fill: var(--strong);
+}
+.fbIc > svg:last-child {
+  position: relative;
+  font-size: 30px;
+}
+.fb h2 {
+  font: 650 24px/30px var(--f);
+}
+.fb p {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--sub);
+}
+
+/* ============ plans: Free + Pro ============ */
+.plansS {
+  margin-top: 40px;
+}
+.plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+  max-width: var(--plans-w);
+  margin: 0 auto;
+}
+.plan {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--r-xxl);
+  background: var(--s-c);
+  padding: 30px 30px 28px;
+  display: flex;
+  flex-direction: column;
+}
+.plan.paid {
+  background: var(--fill);
+  color: var(--ink);
+}
+.planD {
+  width: 230px;
+  height: 230px;
+  right: -80px;
+  top: -96px;
+}
+.planTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.planIc {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--strong);
+  color: var(--on-strong);
+  flex: none;
+  --icon-fill: 1;
+}
+.planIc > svg {
+  font-size: 26px;
+}
+.free .planIc {
+  background: var(--s-highest);
+  color: var(--on-s);
+}
+.planTop .planTag {
+  background: var(--card);
+  color: var(--ct);
+}
+.plan h2 {
+  margin-top: 18px;
+  font: 650 28px/34px var(--f);
+}
+.say {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--on-s-v);
+  min-height: 44px;
+}
+.paid .say {
+  color: var(--sub);
+}
+.price {
+  margin-top: 20px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 66px;
+}
+.big,
+.price > b {
+  font: 650 60px/66px var(--f);
+  letter-spacing: -0.035em;
+  font-variation-settings: "ROND" 100;
+  font-variant-numeric: tabular-nums;
+}
+.per {
+  font: 500 16px/22px var(--f);
+  color: var(--on-s-v);
+}
+.priceSub {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-s-v);
+  min-height: 40px;
+}
+.paid .per,
+.paid .priceSub {
+  color: var(--sub);
+}
+/* Pro's regular price, struck through before the founding one (Billing.tsx, ProPrice) */
+.was {
+  font: 500 28px/34px var(--f);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+  opacity: 0.7;
+  text-decoration-thickness: 2px;
+}
+.ctaRow {
+  margin-top: 20px;
+  display: grid;
+  gap: 8px;
+}
+.ctaRow > a {
+  height: 48px;
+  width: 100%;
+  font-size: 15px;
+}
+.ctaRow small {
+  text-align: center;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-s-v);
+}
+.paid .ctaRow small {
+  color: var(--sub);
+}
+.plan .ticks {
+  padding-top: 22px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.plan .ticks li {
+  grid-template-columns: 22px 1fr;
+  font-size: 15px;
+  line-height: 22px;
+}
+.plan .ticks li > svg {
+  font-size: 20px;
+}
+.plan .ticks li.lead {
+  grid-template-columns: 1fr;
+}
+.free .ticks li > svg {
+  color: var(--pri);
+}
+.planNote {
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-s-v);
+  display: flex;
+  gap: 8px;
+}
+.planNote > svg {
+  font-size: 18px;
+}
+
+/* ============ self-hosted: one light line under the plans ============ */
+.selfLine {
+  max-width: var(--plans-w, 1080px); /* the home page's pricing teaser uses it too */
+  margin: 20px auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--on-s-v);
+  text-align: center;
+}
+.selfLine b {
+  color: var(--on-s);
+  font-weight: 600;
+}
+.selfIc {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--fill);
+  color: var(--strong);
+  --icon-fill: 1;
+}
+.selfIc > svg {
+  font-size: 20px;
+}
+.selfLinks {
+  display: flex;
+  gap: 2px;
+}
+
+/* ============ no per-seat + trial ============ */
+.perks {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 12px;
+  max-width: var(--plans-w);
+  margin: 12px auto 0;
+}
+.perk {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--r-xxl);
+  background: var(--fill);
+  color: var(--ink);
+  padding: 30px 30px 28px;
+}
+.perkD {
+  width: 190px;
+  height: 190px;
+  right: -60px;
+  bottom: -80px;
+}
+.perk h2 {
+  font: 650 30px/36px var(--f);
+  letter-spacing: -0.01em;
+}
+.perk p {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--sub);
+  max-width: 46ch;
+}
+.faces {
+  display: flex;
+  margin-top: 22px;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.faces span {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-right: -8px;
+  font: 600 14px/1 var(--f);
+  background: var(--strong);
+  color: var(--on-strong);
+  box-shadow: 0 0 0 3px var(--fill);
+}
+.faces span:nth-child(3n + 2) {
+  background: var(--t30);
+  color: var(--t90);
+}
+.faces span:nth-child(3n) {
+  background: var(--t70);
+  color: var(--t10);
+}
+.faces span.more {
+  width: auto;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ct);
+}
+.pay {
+  margin-top: 18px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 20px;
+}
+.perk .pay {
+  color: var(--sub);
+}
+.pay > svg {
+  font-size: 20px;
+  color: var(--strong);
+}
+
+/* ============ comparison: one line per cell ============ */
+.cmpWrap {
+  margin-top: 32px;
+}
+.cmp {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.c0 {
+  width: 40%;
+}
+.c1 {
+  width: 29%;
+}
+.c2 {
+  width: 31%; /* Pro gets a little more room */
+}
+.cmp thead th {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 5;
+  background: var(--surface);
+  padding: 12px 8px 14px;
+  text-align: left;
+  vertical-align: bottom;
+  border-bottom: 1px solid var(--outline-v);
+}
+.cmp thead th.phCol {
+  padding-left: 0;
+}
+.pn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 650 18px/24px var(--f);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--strong);
+  flex: none;
+}
+.pp {
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font: 650 28px/34px var(--f);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "ROND" 100;
+}
+.pp small {
+  font: 500 13px/18px var(--f);
+  color: var(--on-s-v);
+  letter-spacing: 0;
+}
+.hb {
+  margin-top: 10px;
+}
+.ttl {
+  font: 650 30px/36px var(--f);
+  letter-spacing: -0.015em;
+  font-variation-settings: "ROND" 100;
+}
+.ttl small {
+  display: block;
+  margin-top: 4px;
+  font: 400 14px/20px var(--f);
+  color: var(--on-s-v);
+  letter-spacing: 0;
+}
+.cmp tbody th[scope="colgroup"] {
+  padding: 28px 16px 10px;
+  text-align: left;
+  font: 600 13px/18px var(--f);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pri);
+}
+.r > * {
+  background: var(--s-c);
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 22px;
+  vertical-align: middle;
+  border-top: 3px solid var(--surface);
+}
+.r > th {
+  text-align: left;
+  font-weight: 500;
+}
+.r > td {
+  text-align: left;
+  color: var(--on-s);
+}
+.r > td.paidCol {
+  background: color-mix(in srgb, var(--s-c) 55%, var(--pri-c));
+}
+:root[data-theme="dark"] .r > td.paidCol {
+  background: color-mix(in srgb, var(--s-c) 72%, #463a8d);
+}
+.first > * {
+  border-top: 0;
+}
+.first > :first-child {
+  border-top-left-radius: var(--r-li);
+}
+.first > :last-child {
+  border-top-right-radius: var(--r-li);
+}
+.last > :first-child {
+  border-bottom-left-radius: var(--r-li);
+}
+.last > :last-child {
+  border-bottom-right-radius: var(--r-li);
+}
+.y {
+  color: #2e7d4a;
+  font-size: 22px;
+  vertical-align: -5px;
+}
+:root[data-theme="dark"] .y {
+  color: #9cd593;
+}
+.n {
+  color: var(--outline);
+  font-size: 22px;
+  vertical-align: -5px;
+}
+.v {
+  font-weight: 500;
+}
+.zero {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--ter-c);
+  color: var(--on-ter-c);
+  font-weight: 600;
+}
+.cmpNote {
+  margin-top: 12px;
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-s-v);
+}
+.cmpNote > svg {
+  font-size: 20px;
+}
+.cmpNote a {
+  color: var(--pri);
+  font-weight: 500;
+}
+
+/* ============ FAQ ============ */
+.faqGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 48px;
+  align-items: start;
+}
+.faqGrid > :first-child {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+}
+.faqAsk {
+  margin-top: 22px;
+}
+.faq {
+  display: grid;
+  gap: 3px;
+}
+.faq details {
+  background: var(--s-c);
+  border-radius: var(--r-in);
+  transition: border-radius 0.45s var(--spring);
+}
+.faq details:first-child {
+  border-top-left-radius: var(--r-xl);
+  border-top-right-radius: var(--r-xl);
+}
+.faq details:last-child {
+  border-bottom-left-radius: var(--r-xl);
+  border-bottom-right-radius: var(--r-xl);
+}
+.faq details[open] {
+  border-radius: var(--r-xl);
+  margin: 6px 0;
+  background: var(--s-high);
+}
+.faq details[open]:first-child {
+  margin-top: 0;
+}
+:root[data-theme="dark"] .faq details[open] {
+  background: var(--s-highest);
+}
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 20px 24px;
+  border-radius: inherit;
+  font: 500 17px/24px var(--f);
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary > svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--s-highest);
+  font-size: 24px;
+  transition:
+    transform 0.45s var(--spring),
+    background-color 0.2s var(--ease);
+}
+.faq details[open] summary > svg {
+  transform: rotate(180deg);
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.a {
+  padding: 0 72px 22px 24px;
+  font-size: 16px;
+  line-height: 25px;
+  color: var(--on-s-v);
+}
+.a p + p {
+  margin-top: 10px;
+}
+.a b {
+  color: var(--on-s);
+  font-weight: 600;
+}
+.a a {
+  color: var(--pri);
+  font-weight: 500;
+}
+
+/* ============ responsive ============ */
+@media (max-width: 1240px) {
+  .r > * {
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 1100px) {
+  .perks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .faqGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .faqGrid > :first-child {
+    position: static;
+  }
+}
+@media (max-width: 900px) {
+  .ph h1 {
+    font-size: 48px;
+    line-height: 54px;
+  }
+  .lede {
+    font-size: 17px;
+    line-height: 26px;
+  }
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan.paid {
+    order: -1;
+  }
+  .fb {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .fb > a {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .hb {
+    display: none;
+  }
+  .ttl {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .ttl small {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .ph {
+    padding-top: 32px;
+  }
+  .ph h1 {
+    font-size: 38px;
+    line-height: 44px;
+  }
+  .toggle {
+    display: grid;
+    width: 100%;
+  }
+  .toggle > button {
+    padding: 0 10px;
+  }
+  .fb {
+    padding: 20px;
+    gap: 14px;
+  }
+  .fbIc {
+    width: 52px;
+    height: 52px;
+  }
+  .plan {
+    padding: 24px 20px 22px;
+    border-radius: var(--r-xl);
+  }
+  .big,
+  .price > b {
+    font-size: 52px;
+    line-height: 58px;
+  }
+  .was {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .selfLine {
+    margin-top: 16px;
+  }
+  .perk {
+    padding: 24px 20px;
+    border-radius: var(--r-xl);
+  }
+  .perk h2 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .c0 {
+    width: 48%;
+  }
+  .c1 {
+    width: 25%;
+  }
+  .c2 {
+    width: 27%;
+  }
+  .cmp thead th {
+    padding: 10px 4px 12px;
+  }
+  .pn {
+    font-size: 14px;
+    line-height: 18px;
+    gap: 6px;
+  }
+  .dot {
+    display: none;
+  }
+  .pp small {
+    font-size: 11px;
+  }
+  .pp {
+    font-size: 18px;
+    line-height: 22px;
+    gap: 0 2px;
+  }
+  .ttl {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .cmp tbody th[scope="colgroup"] {
+    padding: 22px 10px 8px;
+    font-size: 12px;
+  }
+  .r > * {
+    padding: 12px 6px;
+    font-size: 13px;
+    line-height: 18px;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .r > th {
+    padding-left: 12px;
+  }
+  .r .soonTag {
+    margin-left: 3px;
+    font-size: 9px;
+    height: 18px;
+    padding: 0 5px;
+  }
+  .y,
+  .n {
+    font-size: 20px;
+  }
+  .faq summary {
+    padding: 16px 14px 16px 18px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .a {
+    padding: 0 18px 18px;
+    font-size: 15px;
+    line-height: 23px;
+  }
+}

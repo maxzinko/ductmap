@@ -1,0 +1,94 @@
+.tf {
+  position: relative;
+  display: block;
+  --tf-bg: var(--dlg);
+  --tf-line: var(--outline);
+  --tf-text: var(--on-s);
+  --tf-label: var(--on-s-v);
+  --tf-focus: var(--pri);
+}
+.tf input,
+.tf textarea {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--tf-text);
+  box-shadow: inset 0 0 0 1px var(--tf-line);
+  font: 400 16px/24px var(--f);
+  outline: none;
+  resize: vertical;
+  transition: box-shadow 0.15s var(--ease);
+}
+.tf textarea {
+  min-height: 104px;
+}
+.tf input:hover,
+.tf textarea:hover {
+  box-shadow: inset 0 0 0 1px var(--tf-text);
+}
+.tf input:focus,
+.tf textarea:focus {
+  box-shadow: inset 0 0 0 2px var(--tf-focus);
+}
+/* the placeholder shows only while focused, under the floated label */
+.tf input::placeholder,
+.tf textarea::placeholder {
+  color: transparent;
+  transition: color 0.15s var(--ease);
+}
+.tf input:focus::placeholder,
+.tf textarea:focus::placeholder {
+  color: var(--tf-label);
+}
+.l {
+  position: absolute;
+  left: 12px;
+  top: 28px;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  pointer-events: none;
+  background: var(--tf-bg);
+  color: var(--tf-label);
+  font: 400 16px/24px var(--f);
+  border-radius: 4px;
+  transition:
+    top 0.2s var(--ease),
+    font-size 0.2s var(--ease),
+    line-height 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.tf input:focus ~ .l,
+.tf textarea:focus ~ .l,
+.tf input:not(:placeholder-shown) ~ .l,
+.tf textarea:not(:placeholder-shown) ~ .l {
+  top: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+.tf input:focus ~ .l,
+.tf textarea:focus ~ .l {
+  color: var(--tf-focus);
+}
+.tf input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--err);
+}
+.tf input[aria-invalid="true"] ~ .l {
+  color: var(--err);
+}
+.fill {
+  --tf-bg: var(--fill);
+  --tf-line: var(--line-s);
+  --tf-text: var(--ink);
+  --tf-label: var(--sub);
+  --tf-focus: var(--strong);
+}
+.fill input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--strong);
+}
+.fill input[aria-invalid="true"] ~ .l {
+  color: var(--ink);
+}

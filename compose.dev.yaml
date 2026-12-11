@@ -1,0 +1,33 @@
+# Local development services. The app itself runs on your machine with `npm run dev`.
+#   npm run db:up    start Postgres and Mailpit
+#   npm run db:down  stop them (data stays in the volume)
+# Mailpit catches every email the app sends: http://localhost:8035
+# Ports are offset (5442, 1035, 8035) so they don't clash with another local Postgres or Mailpit.
+# Its own project name, so it never clashes with the self-hosting compose.yaml in the same folder.
+name: ductmap-dev
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ductmap
+      POSTGRES_PASSWORD: ductmap
+      POSTGRES_DB: ductmap
+    ports:
+      - "127.0.0.1:5442:5432"
+    volumes:
+      - db-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ductmap"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  mail:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:1035:1025"
+      - "127.0.0.1:8035:8025"
+
+volumes:
+  db-dev:

@@ -1,0 +1,72 @@
+/* M3 snackbar with an optional action (prototype 30): bottom-left on desktop, full width on phones. */
+.bar {
+  position: fixed;
+  z-index: 200;
+  left: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  max-width: min(440px, calc(100vw - 32px));
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 6px 16px;
+  border-radius: var(--r-xs);
+  background: var(--inv-s);
+  color: var(--inv-on-s);
+  font: 400 14px/20px var(--f);
+  box-shadow: var(--e3);
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.45s var(--spring);
+}
+.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+/* nothing to say yet: keep the live region, take no room */
+.bar:empty {
+  padding: 0;
+  min-height: 0;
+}
+.msg {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 8px 8px 0;
+  overflow-wrap: anywhere;
+}
+.act {
+  flex: none;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--inv-pri);
+  font: 500 14px/20px var(--f);
+  letter-spacing: 0.01em;
+}
+.act:focus-visible {
+  outline-color: var(--inv-pri);
+}
+@media (max-width: 680px) {
+  .bar {
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    max-width: none;
+    transform: translateY(24px);
+  }
+  .show {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transform: none;
+    transition-duration: 0.15s;
+  }
+}

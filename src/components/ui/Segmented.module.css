@@ -1,0 +1,183 @@
+/* Segmented control (and the nav tabs, which share these pieces).
+   Each piece is layered: .fill the selected fill with its own corners, .layer the state layer, .label the content.
+   Corner tokens: --pr / --pr1 piece radius off / on, --fr / --fr1 fill radius off / on.
+   Motion tokens: --mt label colour, --mc fills / opacity, --mr corners, --mp padding. */
+.sg {
+  position: relative;
+  isolation: isolate;
+  /* look: Track */
+  --fill1: var(--sec-c);
+  --fg0: var(--on-s-v);
+  --fg1: var(--on-sec-c);
+  /* motion: Smooth morph. Old and new pieces morph at the same time, 200ms, emphasized easing, no overshoot. */
+  --mt: 200ms var(--ease);
+  --mc: 200ms var(--ease);
+  --mr: 200ms var(--ease);
+  --mp: 200ms var(--ease);
+}
+.seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  flex: none;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--s-c);
+}
+.piece {
+  --pr: 20px;
+  --pr1: var(--pr);
+  --fr: 12px;
+  --fr1: 20px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--pr);
+  background: transparent;
+  color: var(--fg0);
+  font: 500 14px/20px var(--f);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--mt),
+    background-color var(--mc),
+    border-radius var(--mr),
+    box-shadow var(--mc),
+    padding var(--mp);
+}
+.piece.on {
+  color: var(--fg1);
+  border-radius: var(--pr1);
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--fr);
+  background: var(--fill1);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--mc),
+    border-radius var(--mr);
+}
+.on > .fill {
+  opacity: 1;
+  border-radius: var(--fr1);
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+.piece:hover > .layer::before {
+  opacity: 0.08;
+}
+.piece:focus-visible > .layer::before,
+.piece:active > .layer::before {
+  opacity: 0.1;
+}
+.label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+}
+/* a count, quieter than the label, still >= 4.5:1 */
+.n {
+  margin-left: 6px;
+  font: 500 12px/1 var(--f);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.88;
+}
+
+/* nav tabs: icon + label pieces on the same kind of track */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--s-c);
+  transition: background-color 0.3s var(--ease);
+}
+.tab {
+  padding: 0 18px 0 14px;
+}
+.tab .label {
+  gap: 8px;
+}
+.tab .label > svg {
+  font-size: 22px;
+}
+.tab.on {
+  --icon-fill: 1;
+}
+
+@media (max-width: 900px) {
+  .tab {
+    flex: 1;
+  }
+}
+@media (max-width: 680px) {
+  /* phone tabs: a fitted track, three equal label-only pieces */
+  .tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .tab {
+    height: 40px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  .tab .label > svg {
+    display: none;
+  }
+  /* phone: full-width segmented controls; each piece keeps at least its own content, so nothing clips */
+  .seg {
+    grid-auto-columns: minmax(max-content, 1fr);
+  }
+  .seg > .piece {
+    padding: 0 14px;
+  }
+}
+
+/* reduced motion: a calm crossfade. Only colour and opacity change, 150ms; corners swap by fading layers. */
+@media (prefers-reduced-motion: reduce) {
+  .sg {
+    --mt: 150ms var(--ease-std);
+    --mc: 150ms var(--ease-std);
+    --mr: 0s;
+    --mp: 150ms var(--ease-std);
+  }
+  .piece {
+    --fr: 20px;
+  }
+  .piece,
+  .fill,
+  .label {
+    transition-duration: 100ms !important;
+    transition-delay: 0s !important;
+  }
+}

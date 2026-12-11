@@ -1,0 +1,15 @@
+/* Shared look for Ductmap's social templates (rendered to PNG by brand/tools/social.cjs). */
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,75..125,300..900,0..100&display=block');
+:root {
+  --f: 'Google Sans Flex', sans-serif;
+  --violet: #5a3cf0; --orange: #f2a33a; --green: #2e9b5a;
+  --ink: #1c1a25; --sub: #474553; --pale: #f1ecfb; --paler: #fcf8ff; --pri-c: #e5dfff; --on-pri-c: #3f00dc;
+  --ok-c: #c3f2cf; --on-ok-c: #00391a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { position: relative; overflow: hidden; font-family: var(--f); color: var(--ink); font-variation-settings: 'ROND' 100; -webkit-font-smoothing: antialiased; }
+h1, h2, p { margin: 0; }
+.abs { position: absolute; }
+.chip { display: inline-flex; align-items: center; gap: .45em; font-weight: 600; border-radius: 999px; padding: .5em 1em; line-height: 1.2; }
+.shape { display: block; }

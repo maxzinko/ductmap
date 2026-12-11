@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env
+.env
+.env.*
+!.env.example
+
+# local uploads (logos) in development
+/uploads/
+
+# tooling
+.turbo/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+
+# third-party screenshots used as research; not ours to publish
+prototypes/research/refs/
+prototypes/research/small/
+
+# agent worktrees (Claude Code)
+.claude/worktrees/
+__pycache__/

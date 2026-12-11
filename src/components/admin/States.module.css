@@ -1,0 +1,119 @@
+/* Empty and loading states shared by the admin screens (prototypes 30, 32, 34). */
+
+/* a whole screen with nothing in it yet: a tonal block, two cropped shapes in its corners, art, a heading, actions */
+.zero {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  border-radius: var(--r-xl);
+  padding: 40px 32px 44px;
+  text-align: center;
+  background: var(--fill);
+  color: var(--ink);
+}
+.zero .deco {
+  color: var(--shape-2);
+}
+.decoL {
+  top: -60px;
+  left: -60px;
+  width: 200px;
+  height: 200px;
+}
+.decoR {
+  bottom: -70px;
+  right: -50px;
+  width: 220px;
+  height: 220px;
+}
+.art {
+  display: block;
+  margin: 0 auto 12px;
+}
+.zero h2 {
+  font: 650 36px/44px var(--f);
+  letter-spacing: -0.015em;
+}
+.lg h2 {
+  font-size: 45px;
+  line-height: 52px;
+  letter-spacing: -0.02em;
+}
+.zero p,
+.say {
+  margin: 8px auto 0;
+  max-width: 50ch;
+  color: var(--sub);
+  font-size: 16px;
+  line-height: 24px;
+  text-wrap: pretty;
+}
+.zero p b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.acts {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+/* a list inside a block that's empty right now: a dashed box */
+.inline {
+  border: 2px dashed color-mix(in srgb, var(--ink, var(--on-s)) 30%, transparent);
+  border-radius: var(--r-li);
+  padding: 18px 16px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--sub, var(--on-s-v));
+}
+
+/* loading: a block in the content colour with a soft shimmer passing over it */
+.sk {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--ink, var(--on-s)) 10%, transparent);
+}
+.sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card, #fff) 60%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s var(--ease) infinite;
+}
+:root[data-theme="dark"] .sk::after {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card, #fff) 35%, transparent), transparent);
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (max-width: 680px) {
+  .zero {
+    padding: 28px 18px 30px;
+  }
+  .zero h2,
+  .lg h2 {
+    font-size: 30px;
+    line-height: 38px;
+  }
+  .zero p {
+    font-size: 15px;
+    line-height: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk::after {
+    animation: none;
+    display: none;
+  }
+}

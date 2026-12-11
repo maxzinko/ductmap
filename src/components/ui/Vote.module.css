@@ -1,0 +1,156 @@
+/* unvoted: a tonal pill with an outlined arrow. voted: fills with the block's strong tone, the arrow fills in, and the
+   pill morphs into a rounded square on a spring. It keeps its size, so nothing moves when this browser's votes arrive
+   after the (shared, cached) page. While the email's code is on its way: an outline and "Confirm" (prototype 38). */
+.vote {
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--vote);
+  color: var(--ct);
+  font: 600 14px/1 var(--f);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-radius 0.5s var(--spring),
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.vote > svg {
+  font-size: 18px;
+}
+.vote:active {
+  border-radius: 8px;
+}
+.vote[aria-pressed="true"] {
+  --icon-fill: 1;
+  background: var(--strong, var(--pri));
+  color: var(--on-strong, var(--on-pri));
+  border-radius: 10px;
+}
+.vote[aria-disabled="true"] {
+  cursor: default;
+}
+.vote.pending {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--strong, var(--pri));
+  border-radius: 10px;
+  color: var(--ct);
+}
+.pending > svg {
+  font-size: 16px;
+}
+.n {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.n > span {
+  display: inline-block;
+}
+.up {
+  animation: inUp 0.4s var(--spring-fast);
+}
+.down {
+  animation: inDown 0.4s var(--spring-fast);
+}
+@keyframes inUp {
+  from {
+    transform: translateY(90%);
+    opacity: 0;
+  }
+}
+@keyframes inDown {
+  from {
+    transform: translateY(-90%);
+    opacity: 0;
+  }
+}
+.sm {
+  height: 32px;
+  min-width: 56px;
+  padding: 0 12px 0 8px;
+}
+.sm.hidden {
+  min-width: 36px;
+  padding: 0 9px;
+}
+.lg {
+  height: 48px;
+  padding: 0 20px 0 16px;
+  gap: 8px;
+  font-size: 16px;
+  background: var(--card);
+  color: var(--ct);
+  box-shadow: var(--e1);
+}
+.lg > svg {
+  font-size: 22px;
+}
+.lg .n {
+  padding-left: 10px;
+  margin-left: 2px;
+  border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.lg:hover {
+  box-shadow: var(--e2);
+}
+:root[data-theme="dark"] .lg:not([aria-pressed="true"]) {
+  background: var(--tonal);
+  color: var(--on-tonal);
+}
+.lg[aria-pressed="true"] {
+  border-radius: var(--r-l);
+  box-shadow: none;
+}
+.cell {
+  flex-direction: column;
+  gap: 0;
+  width: 56px;
+  min-height: 68px;
+  border-radius: 28px;
+  align-self: flex-start;
+  background: var(--fill);
+  color: var(--ink);
+}
+.cell > svg {
+  font-size: 22px;
+}
+.cell .n {
+  font: 650 20px/1.1 var(--f);
+  letter-spacing: -0.01em;
+  font-variation-settings: "ROND" 100;
+}
+.cell[aria-pressed="true"] {
+  border-radius: var(--r-l);
+}
+.w {
+  font: 600 12px/16px var(--f);
+}
+.cell.pending {
+  background: transparent;
+  color: var(--ink);
+  border-radius: var(--r-l);
+}
+.cell.pending .w {
+  margin-top: 2px;
+  font: 600 11px/14px var(--f);
+  letter-spacing: 0.02em;
+}
+.lg.pending {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--strong, var(--pri));
+}
+@media (max-width: 680px) {
+  .cell {
+    width: 52px;
+    min-height: 64px;
+  }
+  .cell .n {
+    font-size: 18px;
+  }
+}

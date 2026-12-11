@@ -1,0 +1,267 @@
+/* The admin shell (prototype 30, shared by 32, 33, 34): the top app bar with the section tabs, and the content area.
+   The bar's surface and its scrolled colour come from components/board/Header.module.css (TopBar). */
+
+.in {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 12px var(--gutter);
+  display: grid;
+  /* the tabs keep their width; the board you're on gives way (its name ends in …) when space runs out */
+  grid-template-columns: minmax(0, auto) minmax(max-content, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+}
+
+/* Ductmap's lockup, then the board you're on (its name, or the board switcher) */
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  justify-self: start;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border-radius: 12px;
+  color: var(--on-s);
+  text-decoration: none;
+}
+/* the line between Ductmap and the board switcher; the switcher's own padding sits right of it */
+.sep {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin-right: -6px;
+  background: var(--outline-v);
+}
+.boardName {
+  min-width: 0;
+  max-width: 24ch;
+  padding-left: 12px;
+  border-left: 1px solid var(--outline-v);
+  font: 600 16px/24px var(--f);
+  font-variation-settings: "ROND" 100;
+  color: var(--on-s);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* section tabs: segmented pieces (ui/Segmented) without a track, the selected one filled */
+.tabs {
+  justify-self: center;
+  display: flex;
+}
+.tabs > .tab {
+  padding: 0 18px 0 14px;
+}
+.tabs > .tab > :last-child {
+  gap: 8px;
+}
+.tabs > .tab svg {
+  font-size: 22px;
+}
+.tabOn {
+  --icon-fill: 1;
+}
+/* the Requests count; display: contents so an empty slot (no count) takes no gap */
+.badge {
+  display: contents;
+}
+.tab .badge > * {
+  margin-left: 2px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+}
+.pub > svg {
+  font-size: 18px;
+  margin-left: -4px;
+}
+.pubHold {
+  visibility: hidden;
+}
+
+/* the avatar button */
+.meBtn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  transition: border-radius 0.4s var(--spring-fast);
+}
+.meBtn:active {
+  border-radius: 12px;
+}
+.meHold {
+  width: 40px;
+  height: 40px;
+}
+
+/* the account menu's head: who you are */
+.menuHead {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px 12px;
+}
+.menuHead b {
+  display: block;
+  font: 500 15px/20px var(--f);
+  overflow-wrap: anywhere;
+}
+.menuHead small {
+  display: block;
+  font: 400 13px/18px var(--f);
+  color: var(--on-s-v);
+  overflow-wrap: anywhere;
+}
+.role {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: var(--r-s);
+  background: var(--ter-c);
+  color: var(--on-ter-c);
+  font: 600 11px/16px var(--f);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+@media (max-width: 1100px) {
+  .tabs > .tab {
+    padding: 0 14px 0 12px;
+  }
+  /* View public page: icon only */
+  .pub {
+    width: 40px;
+    padding: 0;
+  }
+  .pub > svg {
+    margin: 0;
+    font-size: 22px;
+  }
+  .pubLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 900px) {
+  /* the tabs take their own row under the brand and actions, four equal pieces */
+  .in {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px var(--gutter) 12px;
+    row-gap: 10px;
+  }
+  .tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tabs > .tab {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 680px) {
+  .in {
+    padding: 8px var(--gutter) 10px;
+    gap: 8px;
+    min-height: 56px;
+  }
+  .actions {
+    gap: 2px;
+  }
+  .boardName {
+    font-size: 15px;
+  }
+  /* phone: four label-only tabs; each keeps at least its own content, so the Requests badge never clips */
+  .tabs {
+    grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  }
+  .tabs > .tab {
+    height: 40px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .tabs > .tab > :last-child {
+    gap: 4px;
+  }
+  .tabs > .tab svg {
+    display: none;
+  }
+  .tab .badge > * {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    margin-left: 0;
+    font-size: 11px;
+  }
+}
+/* Where the top row is tight (the tabs share it, or a phone), the board switcher's room comes first: Ductmap's mark
+   without the wordmark. BoardSwitcher.module.css drops the board's host at the same widths. */
+@media (min-width: 901px) and (max-width: 1100px), (max-width: 680px) {
+  .lead:has(.sep) .brand > :first-child > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .lead:has(.sep) {
+    gap: 10px;
+  }
+}
+/* narrow phones: Ductmap's mark without the wordmark, so the board's name keeps its room */
+@media (max-width: 380px) {
+  .brand > :first-child > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .lead {
+    gap: 10px;
+  }
+  .sep {
+    display: none;
+  }
+  .boardName {
+    padding-left: 0;
+    border-left: 0;
+    font-size: 18px;
+    font-weight: 650;
+  }
+}
+@media (max-width: 380px) {
+  .tabs > .tab {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+}

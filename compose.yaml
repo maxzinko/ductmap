@@ -1,0 +1,63 @@
+# Self-host Ductmap: Postgres plus the app, on one machine.
+#
+#   docker compose up -d --build
+#   then put a reverse proxy with HTTPS in front of it (docs/reverse-proxy.md) and open APP_URL
+#
+# On first start the log prints a setup token; open the page and the setup wizard asks for it:
+#   docker compose logs app
+#
+# Set APP_URL to the address people will use (for links in emails), and change POSTGRES_PASSWORD.
+# Data lives in the `db` volume, uploaded logos in `uploads`. Back up both: docs/upgrade-and-backup.md.
+# Update with:
+#   git pull && docker compose up -d --build
+# Full guide: docs/install.md.
+services:
+  app:
+    build: .
+    # A published release instead of building here: DUCTMAP_IMAGE=ghcr.io/maxzinko/ductmap:0.1 in .env, then
+    # `docker compose pull app && docker compose up -d` (docs/upgrade-and-backup.md).
+    image: ${DUCTMAP_IMAGE:-ductmap:local}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://ductmap:${POSTGRES_PASSWORD:-ductmap}@db:5432/ductmap
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      DUCTMAP_MODE: self
+      # Optional. Without AUTH_SECRET, one is generated and kept in the database. SMTP and sign-in with
+      # GitHub or Google can be set in the setup wizard, or here (see .env.example).
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      SMTP_URL: ${SMTP_URL:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      VISITOR_CODES_PER_HOUR: ${VISITOR_CODES_PER_HOUR:-}
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ductmap
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ductmap}
+      POSTGRES_DB: ductmap
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ductmap"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db:
+  uploads:

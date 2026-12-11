@@ -1,0 +1,119 @@
+/* M3 menu (prototypes 30, 32): an anchored popover list. Fixed position, placed by Menu.tsx next to its trigger. */
+.menu {
+  position: fixed;
+  z-index: 160;
+  min-width: 232px;
+  max-width: min(320px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: var(--r-l);
+  background: var(--s-c);
+  color: var(--on-s);
+  box-shadow: var(--e2);
+  transform-origin: var(--mo, top right);
+  animation: menuIn 0.22s var(--ease-dec);
+}
+:root[data-theme="dark"] .menu {
+  background: var(--s-high);
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px 6px 12px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: transparent;
+  color: var(--on-s);
+  text-align: left;
+  text-decoration: none;
+  font: 500 14px/20px var(--f);
+  cursor: pointer;
+}
+/* no icon: the text starts at the left edge */
+.item:not(:has(> .ic)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.item:focus-visible {
+  outline: none;
+}
+.item:focus-visible::before {
+  opacity: 0.12;
+}
+.ic {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--on-s-v);
+}
+.ic > svg {
+  font-size: 22px;
+}
+/* an item in a tonal palette (data-tone) shows its icon in the palette's strong colour */
+.item[data-tone] .ic {
+  color: var(--strong);
+}
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.text small {
+  display: block;
+  font: 400 12px/16px var(--f);
+  color: var(--on-s-v);
+}
+.check {
+  font-size: 20px;
+  color: var(--on-s);
+}
+.item[aria-checked="true"] {
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+}
+.item[aria-checked="true"] small,
+.item[aria-checked="true"] .check {
+  color: var(--on-sec-c);
+}
+.danger,
+.danger .ic {
+  color: var(--err);
+}
+.item[aria-disabled="true"] {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+.item[aria-disabled="true"]::before {
+  display: none;
+}
+
+.sep {
+  height: 1px;
+  margin: 6px 8px;
+  background: var(--outline-v);
+}
+.label {
+  padding: 8px 12px 4px;
+  font: 500 12px/16px var(--f);
+  letter-spacing: 0.02em;
+  color: var(--on-s-v);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation-duration: 1ms;
+  }
+}

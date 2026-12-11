@@ -1,0 +1,89 @@
+/* M3 switch with thumb icons (prototypes 30, 32, 33, 34, 39): the thumb grows while pressed and slides on a spring */
+.switch {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  flex: none;
+  overflow: visible;
+  background: var(--s-highest);
+  box-shadow: inset 0 0 0 2px var(--outline);
+  transition:
+    background-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.thumb {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: var(--outline);
+  color: var(--s-highest);
+  display: grid;
+  place-items: center;
+  transition:
+    left 0.45s var(--spring),
+    width 0.3s var(--spring-fast),
+    height 0.3s var(--spring-fast),
+    margin 0.3s var(--spring-fast),
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.thumb > svg {
+  font-size: 16px;
+}
+.thumb::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: var(--on-s);
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+.switch:hover .thumb::before {
+  opacity: 0.08;
+}
+.switch:focus-visible .thumb::before,
+.switch:active .thumb::before {
+  opacity: 0.1;
+}
+.switch:active .thumb {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+}
+.switch[aria-checked="true"] {
+  background: var(--pri);
+  box-shadow: none;
+}
+.switch[aria-checked="true"] .thumb {
+  left: 36px;
+  background: var(--on-pri);
+  color: var(--on-pri-c);
+}
+:root[data-theme="dark"] .switch[aria-checked="true"] .thumb {
+  color: var(--pri);
+}
+.switch[aria-checked="true"] .thumb::before {
+  background: var(--pri);
+}
+.switch[aria-disabled="true"] {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+.switch[aria-disabled="true"] .thumb::before {
+  display: none;
+}
+/* a paid feature on a free plan: still pressable (it opens the upgrade popover), shown dimmed with a lock */
+.locked {
+  opacity: 0.55;
+}
+.locked .thumb > svg {
+  font-size: 14px;
+}

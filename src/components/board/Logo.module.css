@@ -1,0 +1,48 @@
+/* four status-coloured quarter leaves that make one clover */
+.logo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.logo i {
+  background: var(--strong);
+  transition: background-color 0.24s var(--ease);
+}
+.logo i:nth-child(1) {
+  border-radius: 999px 999px 3px 999px;
+}
+.logo i:nth-child(2) {
+  border-radius: 999px 999px 999px 3px;
+}
+.logo i:nth-child(3) {
+  border-radius: 999px 3px 999px 999px;
+}
+.logo i:nth-child(4) {
+  border-radius: 3px 999px 999px 999px;
+}
+.img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: contain;
+  flex: none;
+}
+.small {
+  width: 16px;
+  height: 16px;
+  gap: 1px;
+}
+/* the header's 8px corner scaled to 16px, so a small logo stays a rounded square rather than a circle */
+.img.small {
+  border-radius: 4px;
+}
+@media (max-width: 680px) {
+  .logo:not(.small),
+  .img:not(.small) {
+    width: 26px;
+    height: 26px;
+  }
+}

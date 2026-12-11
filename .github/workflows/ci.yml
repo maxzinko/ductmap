@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Runs only in the public repo (free for public repos, and what contributors see).
+# The private development repo uses Vercel CI instead: see turbo.json.
+jobs:
+  check:
+    if: github.repository == 'maxzinko/ductmap'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # The build must not need a database: Docker images are built without one.
+      - run: npm run build
+        env:
+          DATABASE_URL: postgres://nobody:nothing@127.0.0.1:1/none
+
+  docker:
+    if: github.repository == 'maxzinko/ductmap'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: ductmap:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

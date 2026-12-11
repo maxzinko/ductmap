@@ -1,0 +1,435 @@
+/* Small pieces shared by the setup wizard and Instance health (prototypes/39-selfhost-setup.html). */
+
+/* Put on the root of a page that uses these. --here is the surface a control sits on (floating labels cut out of
+   it), --raise one step up from it (grouped lists, cards). */
+.scope {
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --here: var(--bg);
+  --raise: var(--row);
+}
+
+/* ---- M3 outlined text field with a floating label; the label cuts out of --here, the surface it sits on ---- */
+.tf {
+  position: relative;
+  display: block;
+  --tf-line: var(--outline);
+  --tf-text: var(--on-s);
+  --tf-label: var(--on-s-v);
+  --tf-focus: var(--pri);
+}
+.tf input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--tf-text);
+  box-shadow: inset 0 0 0 1px var(--tf-line);
+  font: 400 16px/24px var(--f);
+  outline: none;
+  transition: box-shadow 0.15s var(--ease);
+}
+.icon input {
+  padding-left: 48px;
+}
+.tf > svg {
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  color: var(--on-s-v);
+  font-size: 22px;
+  pointer-events: none;
+}
+.tf input:hover {
+  box-shadow: inset 0 0 0 1px var(--tf-text);
+}
+.tf input:focus {
+  box-shadow: inset 0 0 0 2px var(--tf-focus);
+}
+.tf input::placeholder {
+  color: transparent;
+  transition: color 0.15s var(--ease);
+}
+.tf input:focus::placeholder {
+  color: var(--tf-label);
+}
+.tf input[readonly] {
+  cursor: default;
+}
+.l {
+  position: absolute;
+  left: 12px;
+  top: 28px;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--here);
+  color: var(--tf-label);
+  font: 400 16px/24px var(--f);
+  border-radius: 4px;
+  transition:
+    top 0.2s var(--ease),
+    font-size 0.2s var(--ease),
+    line-height 0.2s var(--ease),
+    color 0.2s var(--ease),
+    left 0.2s var(--ease);
+}
+.icon .l {
+  left: 44px;
+}
+.tf input:focus ~ .l,
+.tf input:not(:placeholder-shown) ~ .l {
+  top: 0;
+  font-size: 12px;
+  line-height: 16px;
+  left: 12px;
+}
+.tf input:focus ~ .l {
+  color: var(--tf-focus);
+}
+.tf input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--err);
+}
+.tf input[aria-invalid="true"] ~ .l {
+  color: var(--err);
+}
+.mono input {
+  font-family: var(--mono);
+  font-size: 15px;
+}
+.pw input {
+  padding-right: 52px;
+}
+.eye {
+  position: absolute;
+  right: 4px;
+  top: 8px;
+}
+.fld {
+  position: relative;
+}
+.sup {
+  padding: 4px 16px 0;
+  font: 400 12px/16px var(--f);
+  color: var(--sup, var(--on-s-v));
+  min-height: 20px;
+}
+.sup.err {
+  color: var(--sup-err, var(--err));
+  font-weight: var(--sup-err-w, 400);
+}
+.sup:empty::before {
+  content: "\00a0";
+}
+
+/* ---- M3 circular progress (indeterminate) ---- */
+.spin {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  animation: spin 1.4s linear infinite;
+}
+.spin circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 20 60;
+  animation: dash 1.4s var(--ease) infinite;
+  transform-origin: center;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dash {
+  0% {
+    stroke-dasharray: 2 60;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 34 60;
+    stroke-dashoffset: -8;
+  }
+  100% {
+    stroke-dasharray: 2 60;
+    stroke-dashoffset: -60;
+  }
+}
+
+/* ---- a command to copy ---- */
+.snippet {
+  margin-top: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 8px 12px 16px;
+  border-radius: var(--r-l);
+  background: var(--here);
+  box-shadow: inset 0 0 0 1px var(--outline-v);
+}
+.snippet code {
+  flex: 1;
+  min-width: 0;
+  font: 13px/20px var(--mono);
+  color: var(--on-s);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-top: 8px;
+}
+.snippet > button {
+  flex: none;
+}
+.copied {
+  background: var(--pri-c) !important;
+  color: var(--on-pri-c) !important;
+}
+
+/* label + value rows to copy (OAuth callback URLs) */
+.copyrows {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  border-radius: var(--r-l);
+  overflow: hidden;
+}
+.copyrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 8px 8px 14px;
+  background: var(--s-c);
+}
+:root[data-theme="dark"] .copyrow {
+  background: var(--s-high);
+}
+.copyrow > div {
+  min-width: 0;
+}
+.copyrow .k {
+  display: block;
+  font: 500 12px/16px var(--f);
+  color: var(--on-s-v);
+  letter-spacing: 0.02em;
+}
+.copyrow .vv {
+  display: block;
+  margin-top: 2px;
+  font: 500 13px/20px var(--mono);
+  color: var(--on-s);
+  overflow-wrap: anywhere;
+}
+
+/* ---- the state icon: a status-coloured M3 shape with a symbol on it ---- */
+.sx {
+  --sz: 40px;
+  position: relative;
+  width: var(--sz);
+  height: var(--sz);
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.sx > .sh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--fill);
+  transition: color 0.3s var(--ease);
+}
+.sx > .sh path {
+  fill: currentColor;
+}
+.sx > .sym {
+  position: relative;
+  font-size: calc(var(--sz) * 0.5);
+}
+.sx > .spin {
+  position: relative;
+  color: var(--pri);
+}
+.sx.err {
+  color: var(--on-err-c);
+}
+.sx.err > .sh {
+  color: var(--err-c);
+}
+.sx.muted {
+  color: var(--on-s-v);
+}
+.sx.muted > .sh {
+  color: var(--s-highest);
+}
+.sx.wait > .sym {
+  opacity: 0.5;
+}
+.mk {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+}
+.mk svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---- numbered how-to lists ---- */
+.nums {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  counter-reset: n;
+}
+.nums > li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  counter-increment: n;
+  font-size: 15px;
+  line-height: 22px;
+}
+.nums > li::before {
+  content: counter(n);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sec-c);
+  color: var(--on-sec-c);
+  font: 600 13px/1 var(--f);
+}
+.nums > li > div {
+  min-width: 0;
+  padding-top: 3px;
+}
+.nums .snippet {
+  margin-top: 8px;
+}
+.nums a {
+  color: var(--pri);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* inline code in running text */
+.ic {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  overflow-wrap: anywhere;
+}
+
+/* ---- a tonal note with an icon ---- */
+.info {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 16px 18px 16px 16px;
+  border-radius: var(--r-li);
+  background: var(--ter-c);
+  color: var(--on-ter-c);
+  font-size: 14px;
+  line-height: 21px;
+  --here: var(--s-lowest);
+}
+.info > svg {
+  font-size: 22px;
+  margin-top: 1px;
+}
+.info > div {
+  flex: 1;
+  min-width: 0;
+}
+.info b {
+  font-weight: 600;
+}
+.info .snippet {
+  margin-top: 10px;
+  background: var(--s-lowest);
+  color: var(--on-s);
+  box-shadow: none;
+}
+.info.ok {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+/* ---- the result of a test (email, key) ---- */
+.res {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: var(--r-l);
+  font-size: 14px;
+  line-height: 21px;
+  animation: enter 0.3s var(--ease-dec);
+}
+.res > svg {
+  font-size: 22px;
+  margin-top: 1px;
+}
+.res > div {
+  flex: 1;
+  min-width: 0;
+}
+.res b {
+  font-weight: 600;
+}
+.res.ok {
+  background: var(--fill);
+  color: var(--ink);
+}
+.res.bad {
+  background: var(--err-c);
+  color: var(--on-err-c);
+}
+.res.idle {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--outline-v);
+  color: var(--on-s-v);
+}
+.reply {
+  display: block;
+  margin-top: 6px;
+  font: 12px/18px var(--mono);
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+.racts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 10px;
+}
+.res.bad .onErr {
+  background: var(--on-err-c);
+  color: var(--err-c);
+}
+.res.bad .onErrText {
+  color: var(--on-err-c);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

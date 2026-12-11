@@ -1,0 +1,185 @@
+/* detail: an inset hero in the status colour, concentric with the dialog corner */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 8px;
+  border-radius: var(--r-li);
+  background: var(--fill);
+  color: var(--ink);
+  padding: 18px 20px 20px;
+}
+.deco {
+  right: -34px;
+  bottom: -48px;
+  width: 168px;
+  height: 168px;
+}
+/* the close button has its own corner, clear of the shape, with an ink state layer */
+button.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  color: var(--ink);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-right: 48px;
+  min-height: 28px;
+}
+.title {
+  margin-top: 14px;
+  font: 650 32px/40px var(--f);
+  letter-spacing: -0.01em;
+}
+/* the vote is the dialog's main action: a large button in the hero, with who-wants-it beside it */
+.act {
+  margin-top: 22px;
+  padding-right: 120px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.vt {
+  font: 500 14px/20px var(--f);
+  color: var(--sub);
+}
+.body {
+  padding: 14px 24px 24px;
+}
+.desc {
+  font-size: 16px;
+  line-height: 24px;
+}
+.desc > * {
+  margin: 0;
+}
+.desc > * + * {
+  margin-top: 10px;
+}
+.desc ul,
+.desc ol {
+  padding-left: 22px;
+}
+/* facts: a grouped tile set (clipped outer corners, small inner corners) */
+.facts {
+  margin: 18px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  border-radius: var(--r-li);
+  overflow: hidden;
+}
+.facts > div {
+  background: var(--tile);
+  border-radius: var(--r-xs);
+  padding: 12px 16px;
+}
+.facts dt {
+  font: 500 12px/16px var(--f);
+  color: var(--on-s-v);
+  letter-spacing: 0.03em;
+}
+.facts dd {
+  margin: 2px 0 0;
+  font: 500 15px/22px var(--f);
+}
+.muted {
+  color: var(--on-s-v);
+  font-weight: 400;
+}
+.link {
+  margin-top: 8px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  text-decoration: none;
+  padding: 10px 16px 10px 10px;
+  border: 0;
+  border-radius: var(--r-li);
+  background: var(--fill);
+  color: var(--ink);
+  transition: border-radius 0.45s var(--spring);
+}
+.facts + .link {
+  margin-top: 12px;
+}
+.link:active {
+  border-radius: var(--r-m);
+}
+.ic {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.ic > svg {
+  font-size: 22px;
+}
+.ic > svg[width] {
+  --fill: var(--strong);
+}
+.k {
+  display: block;
+  font: 500 12px/16px var(--f);
+  color: var(--sub);
+  letter-spacing: 0.02em;
+}
+.v {
+  display: block;
+  font: 500 15px/22px var(--f);
+}
+.note {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-s-v);
+}
+/* the team's reply (and a decline's reason): a speech bubble from the team */
+.reply {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.bub {
+  background: var(--pri-c);
+  color: var(--on-pri-c);
+  border-radius: 4px var(--r-li) var(--r-li) var(--r-li);
+  padding: 10px 14px 12px;
+  font-size: 15px;
+  line-height: 22px;
+  white-space: pre-line;
+}
+.bub small {
+  display: block;
+  font: 500 12px/16px var(--f);
+  opacity: 0.9;
+  margin-bottom: 2px;
+}
+@media (max-width: 680px) {
+  .hero {
+    padding: 16px 16px 18px 18px;
+  }
+  .title {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .act {
+    padding-right: 64px;
+  }
+  .body {
+    padding: 12px 18px 20px;
+  }
+}

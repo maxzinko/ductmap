@@ -1,0 +1,144 @@
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  transition: background-color 0.3s var(--ease);
+}
+.top[data-scrolled] {
+  background: var(--bar);
+}
+.in {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 12px var(--gutter);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.fallback {
+  height: 72px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  justify-self: start;
+  border-radius: 12px;
+  min-width: 0;
+}
+.name {
+  font: 650 22px/28px var(--f);
+  letter-spacing: -0.01em;
+  font-variation-settings: "ROND" 100;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kicker {
+  font-size: 14px;
+  color: var(--on-s-v);
+  padding-left: 12px;
+  border-left: 1px solid var(--outline-v);
+  line-height: 20px;
+  white-space: nowrap;
+}
+.top[data-scrolled] .tabs {
+  background: var(--s-high);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+}
+
+/* the theme switch shows the theme you'd switch to */
+.sun,
+:root[data-theme="dark"] .moon {
+  display: none;
+}
+:root[data-theme="dark"] .sun {
+  display: inline-block;
+}
+
+.suggest > svg {
+  font-size: 20px;
+}
+
+@media (max-width: 1240px) {
+  /* the bar gets busy: tabs sit centred between brand and actions instead of on the page centre */
+  .in {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .tabs {
+    justify-self: center;
+  }
+  .kicker {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .in {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px var(--gutter) 12px;
+    row-gap: 10px;
+  }
+  .tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+  }
+}
+@media (max-width: 680px) {
+  .in {
+    padding: 8px var(--gutter) 10px;
+    gap: 8px;
+  }
+  .name {
+    font-size: 20px;
+  }
+  .actions {
+    gap: 4px;
+  }
+  /* phone: the Suggest button docks bottom-right as a FAB, inside an opaque safe area (Footer's dock) that content
+     never scrolls under. */
+  /* .actions raises specificity over the button variant, whatever order the CSS chunks load in */
+  .actions .suggest {
+    position: fixed;
+    right: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 36;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: var(--r-l);
+    background: var(--pri-c);
+    color: var(--on-pri-c);
+    box-shadow: var(--e2);
+  }
+  .actions .suggest:hover {
+    box-shadow: var(--e3);
+  }
+  .actions .suggest:active {
+    border-radius: 24px;
+  }
+  .actions .suggest > svg {
+    margin: 0;
+    font-size: 24px;
+  }
+  .suggestLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root:has(dialog[open]) .actions .suggest {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

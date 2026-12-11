@@ -1,0 +1,86 @@
+/* The content frame every admin screen starts from (prototypes 30, 32, 33, 34): the page column, then a head with
+   the title and lede on the left and the screen's tools on the right. */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 8px var(--gutter) 120px;
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  padding: 16px 4px 24px;
+}
+.titles {
+  min-width: 0;
+}
+.head h1 {
+  font: 650 45px/52px var(--f);
+  letter-spacing: -0.02em;
+}
+.head h1:focus {
+  outline: none;
+}
+.lede {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--on-s-v);
+}
+.lede b {
+  color: var(--on-s);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1100px) {
+  .head h1 {
+    font-size: 40px;
+    line-height: 48px;
+  }
+}
+@media (max-width: 680px) {
+  .page {
+    padding-top: 4px;
+  }
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 2px 18px;
+    gap: 14px;
+  }
+  .head h1 {
+    font-size: 34px;
+    line-height: 40px;
+  }
+  .lede {
+    font-size: 15px;
+    line-height: 22px;
+  }
+  /* phone: the selected tab already names the page, so the big title steps aside (screen readers still get it) */
+  .quiet h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .quiet .lede {
+    margin-top: 0;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}

@@ -1,0 +1,168 @@
+/* The server checks: a grouped list; a problem opens into a fix card under its row. */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.chk {
+  min-width: 0;
+  background: var(--raise);
+  border-radius: var(--r-in);
+  padding: 12px 14px 12px 12px;
+  --here: var(--raise);
+}
+.chk:first-child {
+  border-top-left-radius: var(--r-li);
+  border-top-right-radius: var(--r-li);
+}
+.chk:last-child {
+  border-bottom-left-radius: var(--r-li);
+  border-bottom-right-radius: var(--r-li);
+}
+.chk.in {
+  animation: enter 0.35s var(--ease-dec) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.t {
+  flex: 1;
+  min-width: 0;
+}
+.t b {
+  display: block;
+  font: 500 16px/22px var(--f);
+}
+.t small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-s-v);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.v {
+  flex: none;
+  max-width: 44%;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--on-s) 7%, transparent);
+  color: var(--on-s-v);
+  font: 500 12px/28px var(--mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chk.bad .v {
+  display: none;
+}
+
+/* the fix card */
+.fix {
+  margin: 12px 0 2px 54px;
+  padding: 16px 16px 14px;
+  border-radius: var(--r-l);
+  background: var(--err-c);
+  color: var(--on-err-c);
+  --here: var(--s-lowest);
+  animation: enter 0.35s var(--ease-dec);
+}
+.fix.soft {
+  background: var(--fill);
+  color: var(--ink);
+}
+.why {
+  font-size: 15px;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+.detail {
+  display: block;
+  margin-top: 8px;
+  font: 12px/18px var(--mono);
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+.fix .nums {
+  margin-top: 14px;
+  gap: 12px;
+}
+.fix .nums > li {
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.fix .nums > li::before {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--on-err-c);
+  color: var(--err-c);
+}
+.fix.soft .nums > li::before {
+  background: var(--ink);
+  color: var(--fill);
+}
+.fix .nums > li > div {
+  padding-top: 2px;
+}
+.fix .snippet {
+  background: var(--s-lowest);
+  color: var(--on-s);
+  box-shadow: none;
+  padding-left: 12px;
+}
+.fix .snippet code {
+  font-size: 12px;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 14px;
+}
+.fix .onFix {
+  background: var(--on-err-c);
+  color: var(--err-c);
+}
+.fix .onFixText {
+  color: var(--on-err-c);
+}
+.fix.soft .onFix {
+  background: var(--ink);
+  color: var(--fill);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 680px) {
+  .row {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .t {
+    flex: 1 1 calc(100% - 54px);
+  }
+  .v {
+    margin-left: 54px;
+    max-width: calc(100% - 54px);
+  }
+  .fix {
+    margin-left: 0;
+  }
+}

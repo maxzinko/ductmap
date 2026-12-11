@@ -1,0 +1,58 @@
+/* the footer sticks to the viewport bottom on short pages and follows the content on long ones */
+.foot {
+  flex: none;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 16px var(--gutter) 40px;
+  color: var(--on-s-v);
+  font-size: 13px;
+  line-height: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.badge {
+  color: var(--on-s);
+  font-weight: 600;
+  text-decoration: none;
+}
+.badge:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* small and quiet, at the far end: for the rare visitor who needs it */
+.report {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--on-s-v);
+  text-decoration: none;
+}
+.report:hover {
+  color: var(--on-s);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dock {
+  display: none;
+}
+@media (max-width: 680px) {
+  /* clear of the docked FAB's safe area (80px) */
+  .foot {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  .dock {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    height: calc(80px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 12px);
+  }
+  /* the snackbar (BoardProviders) sits above the docked FAB, as in prototype 29 */
+  .snack[role="status"] {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}

@@ -1,0 +1,88 @@
+/* A short "are you sure?" dialog (prototypes 33, 34): a tonal hero with the question, then Cancel and the action. */
+.modal {
+  max-width: 520px;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  margin: 8px;
+  padding: 20px 22px;
+  border-radius: var(--r-li);
+  background: var(--fill);
+  color: var(--ink);
+}
+.danger {
+  background: var(--err-c);
+  color: var(--on-err-c);
+}
+.deco {
+  right: -40px;
+  top: -50px;
+  width: 170px;
+  height: 170px;
+}
+.hero h2 {
+  font: 650 28px/36px var(--f);
+  padding-right: 80px;
+  overflow-wrap: anywhere;
+}
+.danger h2 {
+  padding-right: 0;
+}
+.text {
+  margin-top: 4px;
+  color: var(--sub);
+  font-size: 15px;
+  line-height: 22px;
+  padding-right: 60px;
+}
+.danger .text {
+  color: inherit;
+  padding-right: 0;
+}
+.text b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.danger .text b {
+  color: inherit;
+}
+.text > p + p {
+  margin-top: 8px;
+}
+.body {
+  padding: 12px 24px 20px;
+}
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 24px 24px;
+  background: var(--dlg);
+  border-radius: 0 0 var(--r-xl) var(--r-xl);
+}
+.hero + .foot {
+  padding-top: 16px;
+}
+@media (max-width: 680px) {
+  .hero h2 {
+    font-size: 24px;
+    line-height: 32px;
+    padding-right: 56px;
+  }
+  .text {
+    padding-right: 24px;
+  }
+  .body {
+    padding: 10px 16px 16px;
+  }
+  .foot {
+    padding: 12px 16px 18px;
+  }
+}

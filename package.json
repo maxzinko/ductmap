@@ -1,0 +1,60 @@
+{
+  "name": "ductmap",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "vercel-build": "node scripts/vercel-build.mjs",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "db:up": "docker compose -f compose.dev.yaml up -d",
+    "db:down": "docker compose -f compose.dev.yaml down",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.mts",
+    "db:seed": "tsx --env-file-if-exists=.env scripts/seed.mts",
+    "db:studio": "drizzle-kit studio",
+    "icons": "tsx scripts/icons.mts",
+    "test:db": "sh scripts/test-db.sh",
+    "suspend-board": "tsx --env-file-if-exists=.env scripts/suspend-board.mts"
+  },
+  "dependencies": {
+    "@material/material-color-utilities": "^0.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@vercel/blob": "2.8.2",
+    "better-auth": "^1.7.25",
+    "drizzle-orm": "^0.45.4",
+    "next": "16.4.6",
+    "nodemailer": "^10.6.0",
+    "postgres": "^4.1.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "stripe": "23.1.0",
+    "undici": "^7.29.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@material-symbols/svg-400": "0.48.2",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "^24.19.2",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tsx": "^4.23.15",
+    "turbo": "^2.11.11",
+    "typescript": "^5",
+    "vitest": "^5.1.0"
+  },
+  "license": "AGPL-3.0-only",
+  "description": "A simple, beautiful public product map: roadmap, feature requests with voting, and a changelog.",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "npm@11.17.0"
+}

@@ -1,0 +1,33 @@
+/* Count pills (prototype 30): a filled badge for "needs you" (the Requests tab), a soft tonal one for filter counts. */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font: 650 12px/1 var(--f);
+  font-variant-numeric: tabular-nums;
+}
+.filled {
+  background: var(--pri);
+  color: var(--on-pri);
+}
+/* takes the colour of the text around it, so it works on any surface or tonal block */
+.tonal {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.bump {
+  animation: bump 0.5s var(--spring-bouncy);
+}
+@keyframes bump {
+  from {
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bump {
+    animation: none;
+  }
+}
