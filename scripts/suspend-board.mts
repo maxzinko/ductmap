@@ -10,6 +10,8 @@
 // email to visitors is cancelled (anything queued later is cancelled when it comes up). The team can still sign in,
 // sees why in the admin, gets its own email (trial, domain), and can export from Settings → Data. Billing isn't
 // touched: cancel or refund in Stripe if you decide to. Open reports about the board are marked dealt with. --undo clears suspended_at; cancelled email stays cancelled.
+// Our own board (roadmap.<root>) also sits in the home page's hero, which only catches up at the board's next edit
+// (src/lib/server/home-board.ts): edit something on it after suspending, or after --undo.
 import postgres from "postgres";
 
 const args = process.argv.slice(2);

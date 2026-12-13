@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DuctLockup } from "@/components/brand/DuctMark";
 import { buttonClass } from "@/components/ui/Button";
 import { CONTACT_EMAIL, DOCS, GitHubMark, LICENCE, REPO } from "./links";
+import { ownBoard } from "./own-board";
 import { ThemeModeSwitch } from "./ThemeModeSwitch";
 import s from "./Site.module.css";
 
@@ -31,7 +32,10 @@ export function SiteFooter() {
                 <li>
                   <Link href="/pricing">Pricing</Link>
                 </li>
-                {/* TODO(launch): a "Live demo" link here once there's a public example board to point at. */}
+                <li>
+                  {/* Our own board, made with Ductmap: the live example the hero shows. */}
+                  <a href={ownBoard().url}>Our roadmap</a>
+                </li>
                 <li>
                   <Link href="/start">Start free</Link>
                 </li>

@@ -96,6 +96,8 @@ const statusesOf = (brand: PreviewBrand): PreviewStatus[] => brand.statuses ?? D
 
 function Top({ brand, dev, tab, onTab }: { brand: PreviewBrand; dev: Dev; tab: Section; onTab: (t: Section) => void }) {
   const name = brand.name.trim();
+  const shown = SECTIONS.filter((x) => brand.sections[x.id]);
+  const lone = shown.length < 2;
   return (
     <div className={s.top}>
       <span className={s.brand} aria-hidden="true">
@@ -117,14 +119,26 @@ function Top({ brand, dev, tab, onTab }: { brand: PreviewBrand; dev: Dev; tab: S
         )}
         <span className={s.brandS}>Product map</span>
       </span>
-      <span className={s.tabs} role="group" aria-label={brand.demo ? `${name || "Ductmap"}'s page sections` : "Preview a section of your page"}>
-        {SECTIONS.filter((x) => brand.sections[x.id]).map((x) => (
-          <button key={x.id} type="button" className={`${s.tab} ${tab === x.id ? s.on : ""}`} aria-pressed={tab === x.id} onClick={() => onTab(x.id)}>
-            <Icon name={x.icon} fill="auto" />
-            <span>{x.label}</span>
-          </button>
-        ))}
-      </span>
+      {lone ? (
+        // A lone tab switches nothing: drawn as a label, not a button.
+        <span className={s.tabs}>
+          {shown.map((x) => (
+            <span key={x.id} className={`${s.tab} ${s.on} ${s.lone}`}>
+              <Icon name={x.icon} fill="auto" />
+              <span>{x.label}</span>
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className={s.tabs} role="group" aria-label={brand.demo ? `${name || "Ductmap"}'s page sections` : "Preview a section of your page"}>
+          {shown.map((x) => (
+            <button key={x.id} type="button" className={`${s.tab} ${tab === x.id ? s.on : ""}`} aria-pressed={tab === x.id} onClick={() => onTab(x.id)}>
+              <Icon name={x.icon} fill="auto" />
+              <span>{x.label}</span>
+            </button>
+          ))}
+        </span>
+      )}
       <span className={s.acts} aria-hidden="true">
         <span className={s.iconSlot}>
           <Icon name="dark_mode" />
@@ -428,8 +442,8 @@ function Changelog({ name, demo }: { name: string; demo?: boolean }) {
 type Dev = "desk" | "phone";
 
 /**
- * A heading of the previewed page, or a plain div in a demo: the site's home page shows Harbor's page inside its own,
- * and Harbor's headings shouldn't join the home page's outline. The CSS styles both (`h1, .h1` and so on).
+ * A heading of the previewed page, or a plain div in a demo: the site's home page shows our own board's page inside its own,
+ * and that page's headings shouldn't join the home page's outline. The CSS styles both (`h1, .h1` and so on).
  */
 function Hd({ level, demo, className, children }: { level: 1 | 2 | 3; demo?: boolean; className?: string; children: ReactNode }) {
   const Tag = demo ? "div" : (`h${level}` as const);

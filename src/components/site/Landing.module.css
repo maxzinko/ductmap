@@ -1,4 +1,4 @@
-/* The cloud's home page (prototype 35): centred hero with Harbor's board below it, the product tour as feature
+/* The cloud's home page (prototype 35): centred hero with our own board below it, the product tour as feature
    sections, close the loop, self-hosting, AI, who it's for, a pricing teaser. */
 
 /* ============ hero: headline centred, the board below, cropped by the card's bottom edge ============ */
@@ -111,7 +111,7 @@
   max-width: 1140px;
 }
 
-/* a browser-ish window around Harbor's page, cropped at the bottom by the hero card */
+/* a browser-ish window around our own board's page, cropped at the bottom by the hero card */
 .shot {
   position: relative;
   background: var(--s-c);
@@ -158,6 +158,20 @@
   font: 500 13px/18px var(--f);
   color: var(--on-s-v);
   white-space: nowrap;
+}
+a.shotBar {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+}
+a.shotBar:hover .url,
+a.shotBar:hover .live {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.shotBar:focus-visible {
+  outline: 3px solid var(--pri);
+  outline-offset: 2px;
 }
 .live i {
   width: 8px;
@@ -1052,7 +1066,7 @@
     font-size: 44px;
   }
 }
-/* the hero shows Harbor's phone layout on narrow screens */
+/* the hero shows the board's phone layout on narrow screens */
 @media (max-width: 640px) {
   .deskVp {
     display: none;

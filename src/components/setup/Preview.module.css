@@ -224,8 +224,11 @@
 .tab:hover:not(.on) {
   background: color-mix(in srgb, var(--on-s) 8%, transparent);
 }
-.tab:active {
+.tab:active:not(.lone) {
   border-radius: 10px;
+}
+.tab.lone {
+  cursor: default;
 }
 .tab:focus-visible {
   outline: 3px solid var(--pri);

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ChangelogPost } from "@/components/changelog/ChangelogPost";
 import rm from "@/components/roadmap/Roadmap.module.css";
-import { PreviewViewport } from "@/components/setup/PublicPreview";
+import { PreviewViewport, type PreviewBrand } from "@/components/setup/PublicPreview";
 import { buttonClass } from "@/components/ui/Button";
 import { TypeChip } from "@/components/ui/Chips";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -10,20 +10,22 @@ import { Deco } from "@/components/ui/Shapes";
 import { RequestGlyph, StatusGlyph } from "@/components/ui/StatusGlyph";
 import { FOUNDING, FREE_TEAMMATES, PAID, TRIAL_DAYS, money, periodPrice } from "@/lib/pricing";
 import { foundingOpen } from "@/lib/server/billing";
+import { homeBoardPreview } from "@/lib/server/home-board";
 import { KIND_SHAPE, type ShapeName } from "@/lib/shapes";
 import type { PostView, StatusKind, StatusView, Tone } from "@/lib/view";
 import { Cta } from "./Cta";
 import { DemoVote } from "./DemoVote";
-import { HARBOR } from "./harbor";
 import { GitHubMark, INSTALL_GUIDE, REPO } from "./links";
+import { ownBoard } from "./own-board";
 import l from "./Landing.module.css";
 import { SelfHostLine } from "./Pricing";
 import s from "./Site.module.css";
 
 /**
  * The cloud's home page (prototypes/35-landing.html). The product shows up as the real pieces where that's cheap:
- * the setup preview for Harbor's page in the hero, the board's own blocks, votes and changelog card in the tour.
- * Static: nothing here depends on the request.
+ * the setup preview drawing Ductmap's own live roadmap in the hero, the board's own blocks, votes and changelog card in
+ * the tour (with the made-up Harbor as the example). Static: nothing here depends on the request, and the hero's board
+ * is cached until it changes.
  */
 export function Landing() {
   return (
@@ -50,6 +52,7 @@ export function Landing() {
 /* ============ hero ============ */
 
 function Hero() {
+  const { host, url } = ownBoard();
   const parts: [IconName, string][] = [
     ["view_kanban", "Roadmap"],
     ["how_to_vote", "Requests and votes"],
@@ -98,26 +101,54 @@ function Hero() {
         </div>
         <div className={l.heroVis}>
           <div className={l.shot}>
-            <div className={l.shotBar}>
+            {/* The whole bar is one link: the address, and the label beside it (which phones hide). */}
+            <a className={l.shotBar} href={url} aria-label={`Our own roadmap, ${host ?? new URL(url).host}`}>
               <span className={l.url}>
                 <Icon name="lock" />
-                roadmap.harbor.app
+                {host ?? new URL(url).host}
               </span>
               <span className={l.live}>
                 <i aria-hidden="true" />
-                Example page · try the tabs
+                Our own roadmap · open it
               </span>
-            </div>
-            <div className={`${l.shotVp} ${l.deskVp}`}>
-              <PreviewViewport brand={HARBOR} dev="desk" label="Example: Harbor's public page, made with Ductmap" still />
-            </div>
-            <div className={`${l.shotVp} ${l.phoneVp}`}>
-              <PreviewViewport brand={HARBOR} dev="phone" label="Example: Harbor's public page on a phone, made with Ductmap" still />
-            </div>
+            </a>
+            <Suspense fallback={<OwnBoardViewports brand={OWN_BOARD_LOADING} />}>
+              <OwnBoard />
+            </Suspense>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/*
+ * The hero's page is Ductmap's own roadmap, live: the real items, refreshed whenever the board changes
+ * (homeBoardPreview). Placeholder cards while it loads, or when there's no such board (a fresh deployment).
+ */
+const OWN_BOARD_LOADING: PreviewBrand = {
+  name: "Ductmap",
+  tagline: "",
+  logoUrl: null,
+  sections: { roadmap: true, requests: false, changelog: false },
+  items: "skeleton",
+  demo: true,
+};
+
+async function OwnBoard() {
+  return <OwnBoardViewports brand={(await homeBoardPreview()) ?? OWN_BOARD_LOADING} />;
+}
+
+function OwnBoardViewports({ brand }: { brand: PreviewBrand }) {
+  return (
+    <>
+      <div className={`${l.shotVp} ${l.deskVp}`}>
+        <PreviewViewport brand={brand} dev="desk" label="Ductmap's public roadmap" still />
+      </div>
+      <div className={`${l.shotVp} ${l.phoneVp}`}>
+        <PreviewViewport brand={brand} dev="phone" label="Ductmap's public roadmap on a phone" still />
+      </div>
+    </>
   );
 }
 
@@ -140,7 +171,7 @@ function Features() {
         "Light and dark themes in your brand colour.",
       ],
       vis: <RoadmapDemo />,
-      label: "Example: two of Harbor's roadmap blocks. The votes work, and stay in this tab.",
+      label: "Example: two blocks of a made-up product's roadmap. The votes work, and stay in this tab.",
     },
     {
       key: "Requests",
@@ -155,7 +186,7 @@ function Features() {
         "Accept, merge or decline from a calm inbox. Declines come with a kind reason.",
       ],
       vis: <AskDemo />,
-      label: "Example: someone types a new idea and Harbor's page suggests similar ones to vote for",
+      label: "Example: someone types a new idea and the page suggests similar ones to vote for",
     },
     {
       key: "Changelog",
@@ -167,7 +198,7 @@ function Features() {
       // TODO(import): add "Import GitHub releases" back here once the import exists (prototype 35 lists it).
       ticks: ["Voters get an email when their idea is accepted and when it ships.", "Visitors subscribe by email or RSS.", "Let Gemini draft the post from what shipped."],
       vis: <ChangelogDemo />,
-      label: "Example: a release on Harbor's changelog",
+      label: "Example: a release on a made-up product's changelog",
     },
   ];
   return (
@@ -189,7 +220,6 @@ function Features() {
                 </li>
               ))}
             </ul>
-            {/* TODO(launch): a "See it on Harbor's page" link per feature once a public example board exists. */}
           </div>
           <figure className={l.featVis} data-tone={f.tone} data-morph="" aria-label={f.label}>
             <Deco shape={f.shape} className={l.featD1} />
