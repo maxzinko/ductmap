@@ -3,22 +3,21 @@
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { updateTag } from "next/cache";
-import { and, count, eq, gt, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
+import { and, count, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import * as z from "zod";
 import { db, schema } from "@/db";
-import { settingsWithDefaults, type BoardSettings } from "@/db/schema";
 import { INVITE_DAYS, normalizeWebsite, type Work } from "@/components/admin/settings/model";
 import { publicHost } from "@/lib/board-switch";
 import { DELETED_COOKIE, DELETED_PATH, DELETED_SECONDS, encodeDeleted } from "@/lib/deleted-board";
-import { action, AdminError, boardSettings, forBoard, publicUrl, refresh, type ActionResult, type AdminScope } from "@/lib/server/admin";
-import { inviteUrl, newInviteToken, savedWork } from "@/lib/server/admin-settings";
+import { action, AdminError, forBoard, publicUrl, refresh, type ActionResult, type AdminScope } from "@/lib/server/admin";
+import { inviteUrl, newInviteToken } from "@/lib/server/admin-settings";
 import type { KeyScope } from "@/lib/server/agent-keys";
 import { createKey, revokeKey, type AgentKeyRow } from "@/lib/server/agents";
 import { getAuth } from "@/lib/server/auth";
 import { BillingError, billingOn, checkoutUrl, closeAfterDelete, endBilling, listInvoices, lockBilling, portalUrl, type InvoiceRow } from "@/lib/server/billing";
 import { addDomain, checkDomainNow, detach as detachDomain, DomainError, releaseDomains, removeDomain, type DomainView } from "@/lib/server/domains";
 import { inviteEmail, testEmail } from "@/lib/server/emails";
-import { appUrl, authSecret, emailConfig, extras, mode, saveEmail, saveExtras, updateInstance, type Smtp } from "@/lib/server/instance";
+import { appUrl, authSecret, emailConfig, extras, mode, updateInstance, type Smtp } from "@/lib/server/instance";
 import { LIMITS } from "@/lib/server/limits";
 import { sendMail, testSmtp, type SmtpFailure } from "@/lib/server/mail";
 import { allow } from "@/lib/server/rate-limit";
@@ -29,6 +28,8 @@ import { SETUP_COOKIE } from "@/lib/server/setup-token";
 import { newToken, normalizeToken, setupBanner } from "@/lib/setup-token-format";
 import { siteInfo, type SiteInfo } from "@/lib/server/site-info";
 import { saveImage } from "@/lib/server/uploads";
+import * as ops from "@/lib/server/ops/settings";
+import { GEMINI_KEY, smtpInput } from "@/lib/server/ops/settings";
 
 /**
  * Server actions behind Settings (prototypes/34). Everything in the Save bar goes through `saveSettings` in one
@@ -36,207 +37,17 @@ import { saveImage } from "@/lib/server/uploads";
  * with `forBoard`, validates with zod, scopes every query to the board and refreshes its public page.
  */
 
-const TONES = ["gray", "violet", "blue", "cyan", "green", "amber", "orange", "pink"] as const;
-
-const generalInput = z.object({
-  name: z.string().trim().min(1, "Add your product’s name.").max(60, "Keep the name under 60 characters."),
-  tagline: z.string().trim().max(140, "Keep the tagline under 140 characters."),
-  website: z.string().trim().max(300),
-  logoUrl: z
-    .string()
-    .regex(/^\/uploads\/[0-9a-f-]{36}\.\w+$/)
-    .nullable(),
-  color: z.string().regex(/^#[0-9a-f]{6}$/i, "Pick a colour."),
-  badge: z.boolean(),
-  sections: z
-    .object({ roadmap: z.boolean(), requests: z.boolean(), changelog: z.boolean() })
-    .refine((s) => s.roadmap || s.requests || s.changelog, "Keep at least one part of your page on."),
-});
-
-const statusesInput = z
-  .array(
-    z.object({
-      id: z.uuid(),
-      label: z.string().trim().min(1, "Every status needs a name.").max(24, "Keep status names under 24 characters."),
-      description: z.string().trim().max(80, "Keep the line under a status under 80 characters."),
-      color: z.enum(TONES),
-      hidden: z.boolean(),
-    }),
-  )
-  .max(8);
-
-const displayInput = z.object({ showBugs: z.boolean(), showVotes: z.boolean(), showFilterCounts: z.boolean() });
-
-const areasInput = z.object({
-  show: z.boolean(),
-  list: z
-    .array(z.object({ id: z.string().max(60), name: z.string().trim().min(1, "An area needs a name.").max(24, "Keep area names under 24 characters.") }))
-    .max(100, "That’s a lot of areas. Keep it under 100.")
-    .refine((l) => new Set(l.map((a) => a.name.toLowerCase())).size === l.length, "Two areas have the same name."),
-});
-
-const requestsInput = z.object({
-  whoCanPost: z.enum(["verified", "approve"]),
-  suggestDuplicates: z.boolean(),
-  duplicateMethod: z.enum(["keywords", "gemini"]),
-  declineTemplates: z
-    .array(
-      z.object({
-        name: z.string().trim().min(1, "Give every decline reason a name.").max(40, "Keep template names under 40 characters."),
-        body: z.string().trim().min(1, "Every decline reason needs a message.").max(1000, "Keep decline messages under 1,000 characters."),
-      }),
-    )
-    .max(20),
-  // Optional, so a tab opened before this setting existed still saves; left out, the saved value stays.
-  notifyTeam: z.boolean().optional(),
-});
-
-const changelogInput = z.object({
-  digest: z.enum(["instant", "weekly"]),
-  emailFooter: z.enum(["minimal", "links"]),
-  defaultArt: z.enum(["shapes", "status", "version", "none"]),
-});
-
-const GEMINI_KEY = /^AIza[0-9A-Za-z_-]{20,}$/;
-
-const aiInput = z.object({
-  on: z.boolean(),
-  dup: z.boolean(),
-  draft: z.boolean(),
-  summary: z.boolean(),
-  key: z
-    .string()
-    .trim()
-    .refine((k) => !k || GEMINI_KEY.test(k), "Gemini keys start with AIza."),
-  removeKey: z.boolean(),
-});
-
-const smtpInput = z.object({
-  host: z.string().trim().min(1, "Add the SMTP server.").max(253),
-  port: z.coerce.number().int().min(1, "Use a port between 1 and 65535.").max(65535, "Use a port between 1 and 65535."),
-  security: z.enum(["starttls", "tls", "none"]),
-  user: z.string().trim().max(254),
-  password: z.string().max(1024),
-  from: z.string().trim().min(3, "Add the address emails come from.").max(254),
-});
-
 /* ---------- the Save bar ---------- */
 
-/** Saves what changed in the working copy. Returns the fresh saved copy (new areas get their ids). */
+/** Saves what changed in the working copy (the shared save path, src/lib/server/ops/settings.ts). Returns the fresh saved copy (new areas get their ids). */
 export async function saveSettings(boardId: string, patch: Partial<Work>): Promise<ActionResult<{ saved: Work }>> {
   return action(async () => {
-    const { board } = await forBoard("admin", boardId);
-    const general = patch.general && generalInput.parse(patch.general);
-    const statuses = patch.statuses && statusesInput.parse(patch.statuses);
-    const display = patch.display && displayInput.parse(patch.display);
-    const areas = patch.areas && areasInput.parse(patch.areas);
-    const requests = patch.requests && requestsInput.parse(patch.requests);
-    const changelog = patch.changelog && changelogInput.parse(patch.changelog);
-    const ai = patch.ai && aiInput.parse(patch.ai);
-    const smtp = patch.smtp && smtpInput.parse(patch.smtp);
-
-    let website: string | null = null;
-    if (general?.website) {
-      website = normalizeWebsite(general.website);
-      if (!z.url({ protocol: /^https?$/ }).safeParse(website).success) throw new AdminError("That website doesn’t look right. Try harbor.app or https://harbor.app.");
-    }
-
-    // Gemini can only find duplicates with a key: one in the environment, one saved, or the one being saved now.
-    const settingsNow = boardSettings(board);
-    const method = requests?.duplicateMethod ?? settingsNow.requests.duplicateMethod;
-    if (method === "gemini" && (patch.requests || patch.ai)) {
-      const ex = await extras();
-      const keyAfter = ai?.removeKey ? ex.gemini?.source === "env" : !!(ex.gemini || ai?.key);
-      if (!keyAfter) throw new AdminError("Gemini needs an API key. Add one under AI, or use keyword match.");
-    }
-    if ((smtp || ai?.key || ai?.removeKey) && mode() !== "self") throw new AdminError("Email and AI keys are managed by Ductmap Cloud.");
-    if (smtp && (await emailConfig()).source === "env") throw new AdminError("Email is set in the environment (SMTP_URL), so change it in .env.");
-
-    await db.transaction(async (tx) => {
-      const current = settingsWithDefaults(board.settings as Partial<BoardSettings>) as BoardSettings & { badge?: boolean; ai?: object };
-      const next: BoardSettings & { badge?: boolean; ai?: object } = { ...current };
-      if (general) {
-        next.sections = general.sections;
-        next.badge = general.badge;
-      }
-      if (display) Object.assign(next, display);
-      if (areas) next.showAreas = areas.show;
-      if (requests) next.requests = { ...requests, notifyTeam: requests.notifyTeam ?? current.requests.notifyTeam };
-      if (changelog) {
-        next.emailFooter = changelog.emailFooter;
-        next.changelog = { digest: changelog.digest, defaultArt: changelog.defaultArt };
-      }
-      if (ai) next.ai = { on: ai.on, dup: ai.dup, draft: ai.draft, summary: ai.summary };
-
-      await tx
-        .update(schema.boards)
-        .set({
-          settings: next,
-          ...(general && {
-            name: general.name,
-            tagline: general.tagline || null,
-            websiteUrl: website,
-            logoUrl: general.logoUrl,
-            brandColor: general.color.toLowerCase(),
-          }),
-        })
-        .where(eq(schema.boards.id, board.id));
-
-      if (statuses) {
-        const ids = (await tx.select({ id: schema.statuses.id }).from(schema.statuses).where(eq(schema.statuses.boardId, board.id))).map((s) => s.id);
-        if (statuses.length !== ids.length || statuses.some((s) => !ids.includes(s.id))) throw new AdminError("The statuses changed somewhere else. Reload and try again.");
-        for (const s of statuses) {
-          await tx
-            .update(schema.statuses)
-            .set({ label: s.label, description: s.description || null, color: s.color, hidden: s.hidden })
-            .where(and(eq(schema.statuses.id, s.id), eq(schema.statuses.boardId, board.id)));
-        }
-      }
-
-      if (areas) await saveAreas(tx, board.id, areas.list);
-    });
-
-    if (ai && (ai.key || ai.removeKey)) await saveExtras({ geminiKey: ai.key ? ai.key : null });
-    if (smtp) {
-      const stored = (await emailConfig()).smtp;
-      const password = smtp.password || (stored && stored.host === smtp.host && stored.user === smtp.user ? stored.password : "");
-      await saveEmail({ provider: stored?.provider ?? "other", ...smtp, password });
-    }
-
-    refresh(board.id);
-    updateTag("boards");
-    const fresh = await db.query.boards.findFirst({ where: eq(schema.boards.id, board.id) });
-    return { ok: true, saved: await savedWork(fresh!) };
+    const r = await ops.saveSettings(await forBoard("admin", boardId), patch);
+    return r.ok ? { ok: true, saved: r.saved } : r;
   });
 }
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-/**
- * Areas: the list is the new order. Saved ones keep their id (renamed, moved); ones missing from the list are deleted
- * (their items keep working, with no area); `new:` ones are created. Names are unique per board in any case, so kept
- * areas take a temporary name first and swaps like A↔B can't collide.
- */
-async function saveAreas(tx: Tx, boardId: string, list: { id: string; name: string }[]) {
-  const existing = await tx.select({ id: schema.areas.id }).from(schema.areas).where(eq(schema.areas.boardId, boardId));
-  const ids = new Set(existing.map((a) => a.id));
-  const kept = list.filter((a) => ids.has(a.id)).map((a) => a.id);
-  for (const a of list) if (!a.id.startsWith("new:") && !ids.has(a.id)) throw new AdminError("An area changed somewhere else. Reload and try again.");
-
-  await tx
-    .delete(schema.areas)
-    .where(kept.length ? and(eq(schema.areas.boardId, boardId), notInArray(schema.areas.id, kept)) : eq(schema.areas.boardId, boardId));
-  if (kept.length) {
-    await tx
-      .update(schema.areas)
-      .set({ name: sql`'~' || ${schema.areas.id}::text` })
-      .where(and(eq(schema.areas.boardId, boardId), inArray(schema.areas.id, kept)));
-  }
-  for (const [position, a] of list.entries()) {
-    if (ids.has(a.id)) await tx.update(schema.areas).set({ name: a.name, position }).where(and(eq(schema.areas.id, a.id), eq(schema.areas.boardId, boardId)));
-    else await tx.insert(schema.areas).values({ boardId, name: a.name, position });
-  }
-}
 
 /* ---------- General: logo and "fill from website" (the upload happens now; using it waits for Save) ---------- */
 

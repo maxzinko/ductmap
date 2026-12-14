@@ -113,8 +113,11 @@ export async function keyCount(boardId: string): Promise<number> {
 
 /* ---------- the MCP server's side ---------- */
 
-/** An agent with a working key: the key and the one board it may touch. */
-export type Principal = { key: { id: string; name: string; prefix: string; scope: KeyScope }; board: Board };
+/**
+ * An agent with a working key: the key and the one board it may touch. `madeBy` is the role on the board of whoever
+ * made the key, now: board settings (`update_settings`) need an owner's or an admin's key.
+ */
+export type Principal = { key: { id: string; name: string; prefix: string; scope: KeyScope; madeBy: "owner" | "admin" | "editor" }; board: Board };
 
 /** Something to compare with when no key matched, so a miss takes as long as a wrong key. */
 const NOTHING = hashKey("dm_live_none");
@@ -129,7 +132,7 @@ export async function authenticate(token: string | null): Promise<Principal | nu
   const prefix = prefixOf(token);
   if (!prefix) return null;
   const [row] = await db
-    .select({ key: apiKeys, board: boards })
+    .select({ key: apiKeys, board: boards, role: members.role })
     .from(apiKeys)
     .innerJoin(boards, eq(boards.id, apiKeys.boardId))
     .innerJoin(members, and(eq(members.boardId, apiKeys.boardId), eq(members.userId, apiKeys.createdById)))
@@ -142,7 +145,7 @@ export async function authenticate(token: string | null): Promise<Principal | nu
   }
   if (!sameHash(row.key.hash, given) || row.board.suspendedAt) return null;
   const { id, name, scope } = row.key;
-  return { key: { id, name, prefix: row.key.prefix, scope }, board: row.board };
+  return { key: { id, name, prefix: row.key.prefix, scope, madeBy: row.role }, board: row.board };
 }
 
 /**

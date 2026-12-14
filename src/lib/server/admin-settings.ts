@@ -28,13 +28,17 @@ export function aiFlags(board: Board): AiFlags {
 
 export const badgeOn = (board: Pick<Board, "plan" | "settings">) => badgeSetting(board);
 
-/** The working copy's starting point: what's saved now. */
-export async function savedWork(board: Board): Promise<Work> {
+/**
+ * The working copy's starting point: what's saved now. Pass a transaction as `q` to read inside it, and
+ * `{ smtp: false }` to leave the email server out (null): then the instance's SMTP password isn't even decrypted.
+ */
+export async function savedWork(board: Board, q: Pick<typeof db, "select"> = db, opts: { smtp?: boolean } = {}): Promise<Work> {
   const s = boardSettings(board);
+  const withSmtp = opts.smtp !== false && mode() === "self";
   const [statuses, areas, mail] = await Promise.all([
-    db.select().from(schema.statuses).where(eq(schema.statuses.boardId, board.id)).orderBy(asc(schema.statuses.position)),
-    db.select().from(schema.areas).where(eq(schema.areas.boardId, board.id)).orderBy(asc(schema.areas.position), asc(schema.areas.name)),
-    mode() === "self" ? emailConfig() : null,
+    q.select().from(schema.statuses).where(eq(schema.statuses.boardId, board.id)).orderBy(asc(schema.statuses.position)),
+    q.select().from(schema.areas).where(eq(schema.areas.boardId, board.id)).orderBy(asc(schema.areas.position), asc(schema.areas.name)),
+    withSmtp ? emailConfig() : null,
   ]);
   const smtp = mail && mail.source !== "env" ? mail.smtp : null;
   return {
@@ -54,7 +58,7 @@ export async function savedWork(board: Board): Promise<Work> {
     changelog: { digest: s.changelog.digest, emailFooter: s.emailFooter, defaultArt: s.changelog.defaultArt },
     ai: { ...aiFlags(board), key: "", removeKey: false },
     smtp:
-      mode() === "self" && mail?.source !== "env"
+      withSmtp && mail?.source !== "env"
         ? {
             host: smtp?.host ?? "",
             port: String(smtp?.port ?? 587),

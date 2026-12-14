@@ -1,9 +1,9 @@
 # AI agents
 
 An AI assistant can work on your board through Ductmap's MCP server. It can read the roadmap, requests and
-changelog, and with a read-and-write key it can triage requests, move roadmap items, and draft and publish changelog
-posts. It goes through the same checks as the admin, everything it does shows in the history as
-"via API key ‘Name’", and the emails it causes are the ones a teammate's change would send.
+changelog, and with a read-and-write key it can triage requests, move roadmap items, draft and publish changelog
+posts, and change the board's settings. It goes through the same checks as the admin, what it does to items,
+requests and posts shows in their history as "via API key ‘Name’", and the emails it causes are the ones a teammate's change would send.
 
 It works with any client that speaks the Model Context Protocol over Streamable HTTP: Claude Code, Claude Desktop,
 Cursor, and others.
@@ -14,8 +14,9 @@ In the admin, open **Settings → AI agents**, give the key a name (the assistan
 pick what it can do:
 
 - **Read only**: looks at the roadmap, requests and changelog. It can't change anything.
-- **Read and write**: also accepts, merges, declines and deletes requests, replies, moves and edits items, and drafts
-  and publishes posts.
+- **Read and write**: also accepts, merges, declines and deletes requests, replies, moves and edits items, drafts
+  and publishes posts, and changes the board's settings. Settings need a key made by the owner or an admin: a key whose
+  maker is now an editor can do the rest, but not that.
 
 The key looks like `dm_live_` and 48 characters. Ductmap shows it once and keeps only a hash, so copy it then. Owners
 and admins can make keys. A board can have 20.
@@ -118,9 +119,51 @@ then, use one of the clients above.
 | `mark_under_review` | write | Tell voters and the author the team is looking. |
 | `draft_post`, `update_post` | write | Write or edit a changelog post. |
 | `publish_post` | write | Publish now or schedule. Subscribers and voters are emailed. |
+| `get_settings` | any | The board's settings, as Settings shows them (below). |
+| `update_settings` | write, made by an owner or admin | Change some of those settings. Returns them after, with the fields that changed. |
 
 Statuses and areas can be named instead of given by id: `move_item` takes `done`, `planned` or a label like
 `Shipped`.
+
+### Settings
+
+`get_settings` and `update_settings` share one shape. A change passes only the fields it changes, and what
+`get_settings` returns can be sent back as it is:
+
+```json
+{
+  "name": "Harbor",
+  "tagline": "Docks for your boats",
+  "website": "https://harbor.app",
+  "brandColor": "#6d5efc",
+  "badge": true,
+  "badgeShows": true,
+  "sections": { "roadmap": true, "requests": true, "changelog": true },
+  "display": { "showVotes": true, "showBugs": true, "showAreas": true, "showFilterCounts": true },
+  "requests": {
+    "whoCanPost": "verified",
+    "notifyTeam": true,
+    "suggestDuplicates": true,
+    "duplicateMethod": "keywords",
+    "declineTemplates": [{ "name": "Out of scope", "body": "…" }]
+  },
+  "changelog": { "digest": "weekly", "defaultArt": "shapes" },
+  "emailFooter": "minimal",
+  "statuses": [{ "id": "…", "kind": "planned", "label": "Planned", "description": "On the list. Starting soon.", "color": "violet", "hidden": false }]
+}
+```
+
+`{ "requests": { "whoCanPost": "approve" } }` makes new requests wait for a teammate's approval. A status is found by
+its id or its kind: `{ "statuses": [{ "id": "done", "label": "Released" }] }`. `declineTemplates` replaces the whole
+list. Three fields only describe: a status's `id` and `kind` (which name it), and `badgeShows`, whether the badge
+really shows (always on Free, whatever `badge` says). A patch may repeat them as they are, but not change them.
+
+A change goes through the admin's own Save, so the same rules apply (a name up to 60 characters, at least one
+section on, only Pro boards hide the badge), and the public page changes at once. Each change is recorded under the
+key's name in the board's activity log, which the data export (Settings → Data) includes; the admin doesn't show it
+on a page. A patch that matches what's there, spaces and a website's spelling aside, saves nothing. The board's address, custom domain, plan and billing, team, keys, logo,
+areas, email server and AI stay in the admin: a field `update_settings` can't change is refused by name, never
+silently dropped. A good assistant asks you before it changes who can post or turns a section off.
 
 ### Emails
 

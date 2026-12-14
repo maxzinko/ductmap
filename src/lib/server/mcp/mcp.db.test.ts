@@ -129,7 +129,7 @@ describe.runIf(!!url)("the MCP server (database)", () => {
     const { client, data } = await connect(await key(A, "read"));
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name)).toEqual(
-      expect.arrayContaining(["get_board", "list_items", "get_item", "list_requests", "get_request", "list_posts", "search", "create_item", "move_item", "accept_request", "decline_request", "delete_request", "publish_post"]),
+      expect.arrayContaining(["get_board", "list_items", "get_item", "list_requests", "get_request", "list_posts", "search", "create_item", "move_item", "accept_request", "decline_request", "delete_request", "publish_post", "get_settings", "update_settings"]),
     );
     const b = await data("get_board");
     expect(b.board.name).toBe("Harbor");
@@ -205,6 +205,7 @@ describe.runIf(!!url)("the MCP server (database)", () => {
       ["reply_to_request", { id: A.req.id, reply: "Hi" }],
       ["draft_post", { title: "Nope" }],
       ["publish_post", { id: A.post.id }],
+      ["update_settings", { name: "Renamed" }],
     ] as const) {
       const r = await call(name, args);
       expect(r.isError, name).toBe(true);
@@ -214,6 +215,7 @@ describe.runIf(!!url)("the MCP server (database)", () => {
     expect(await db.query.items.findMany({ where: (t, { eq }) => eq(t.title, "From a read key") })).toEqual([]);
     expect(await db.query.requests.findFirst({ where: (t, { eq }) => eq(t.id, A.req.id) })).toBeDefined();
     expect((await data("get_item", { id: A.item.id })).title).toBe(before!.title);
+    expect((await db.query.boards.findFirst({ where: (t, { eq }) => eq(t.id, A.board.id) }))!.name).toBe("Harbor");
     await client.close();
   });
 
@@ -374,5 +376,158 @@ describe.runIf(!!url)("the MCP server (database)", () => {
     const again = await call("delete_request", { id: r.id });
     expect(again).toMatchObject({ isError: true, content: [{ text: expect.stringMatching(/That request is gone/) }] });
     await client.close();
+  });
+  describe("board settings", () => {
+    const boardRow = (id: string) => db.query.boards.findFirst({ where: (t, { eq }) => eq(t.id, id) }).then((b) => b!);
+    const settingsLines = (boardId: string) =>
+      db.select().from(schema.activity).where(D.and(D.eq(schema.activity.boardId, boardId), D.eq(schema.activity.kind, "settings.saved")));
+
+    it("lists get_settings as a read and update_settings as a change that destroys nothing", async () => {
+      const { client } = await connect(await key(A, "read"));
+      const { tools } = await client.listTools();
+      const get = tools.find((t) => t.name === "get_settings")!;
+      const update = tools.find((t) => t.name === "update_settings")!;
+      expect(get.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+      expect(update.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
+      expect(update.description).toMatch(/Ask the person you're helping before changing requests\.whoCanPost or turning a section off/);
+      expect(update.description).toMatch(/Needs a read-and-write key made by the board’s owner or an admin\.$/);
+      expect(update.description!.match(/Needs/g)).toHaveLength(1);
+      await client.close();
+    });
+
+    it("reads the settings with a read-only key, in the documented shape, nothing secret", async () => {
+      const C = await board("Pier", await user("Lee"));
+      const { client, data } = await connect(await key(C, "read"));
+      const { settings } = await data("get_settings");
+      expect(Object.keys(settings).sort()).toEqual(
+        ["badge", "badgeShows", "brandColor", "changelog", "display", "emailFooter", "name", "requests", "sections", "statuses", "tagline", "website"].sort(),
+      );
+      expect(settings).toMatchObject({
+        name: "Pier",
+        website: null,
+        sections: { roadmap: true, requests: true, changelog: true },
+        display: { showVotes: true, showBugs: true, showAreas: expect.any(Boolean), showFilterCounts: expect.any(Boolean) },
+        requests: { whoCanPost: "verified", notifyTeam: true, duplicateMethod: "keywords" },
+        changelog: { digest: "weekly", defaultArt: "shapes" },
+        emailFooter: "minimal",
+      });
+      expect(settings.statuses.map((s: { kind: string }) => s.kind)).toEqual(["backlog", "planned", "progress", "done"]);
+      expect(JSON.stringify(settings)).not.toMatch(/smtp|password|gemini|stripe|slug|domain/i);
+      await client.close();
+    });
+
+    it("changes only the patched fields through the admin's save: history under the key, the page expired at once", async () => {
+      const C = await board("Pier", await user("Lee"));
+      const { client, data } = await connect(await key(C, "write", "Claude"));
+      const before = (await data("get_settings")).settings;
+      revalidated.length = 0;
+
+      const r = await data("update_settings", { requests: { whoCanPost: "approve" }, statuses: [{ id: "done", label: "Released" }] });
+      expect(r.changed).toEqual(["requests.whoCanPost", "statuses.done.label"]);
+      expect(r.settings.requests).toEqual({ ...before.requests, whoCanPost: "approve" });
+      expect({ ...r.settings, requests: before.requests, statuses: before.statuses }).toEqual(before);
+      expect(r.settings.statuses.find((s: { kind: string }) => s.kind === "done").label).toBe("Released");
+      expect((await data("get_settings")).settings).toEqual(r.settings);
+      expect((await boardRow(C.board.id)).settings).toMatchObject({ requests: { whoCanPost: "approve" } });
+      expect(revalidated).toEqual(expect.arrayContaining([`board:${C.board.id}`, "boards"]));
+
+      const lines = await settingsLines(C.board.id);
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toMatchObject({ actorId: null, data: { changed: ["requests.whoCanPost", "statuses.done.label"], agent: expect.stringMatching(/^Claude/) } });
+      expect(lines[0].apiKeyId).not.toBeNull();
+
+      // The same patch again changes nothing and writes nothing.
+      revalidated.length = 0;
+      expect((await data("update_settings", { requests: { whoCanPost: "approve" } })).changed).toEqual([]);
+      expect(await settingsLines(C.board.id)).toHaveLength(1);
+      expect(revalidated).toEqual([]);
+      await client.close();
+    });
+
+    it("refuses a key whose maker is now an editor, without using up its writes", async () => {
+      const C = await board("Pier", await user("Lee"));
+      const ed = await user("Eddie");
+      await db.insert(schema.members).values({ boardId: C.board.id, userId: ed.id, role: "editor" });
+      const k = (await K.createKey({ board: C.board, user: ed }, { name: `Eddie's agent ${unique()}`, scope: "write" })).key;
+      const writes = async () => (await db.query.apiKeys.findFirst({ where: (t, { eq }) => eq(t.prefix, k.slice(0, 16)) }))!.windowWrites;
+      const { client, call, data } = await connect(k);
+      expect((await data("get_settings")).settings.name).toBe("Pier");
+      const before = await writes();
+      const r = await call("update_settings", { name: "Taken over" });
+      expect(r).toMatchObject({ isError: true, content: [{ text: expect.stringMatching(/owner or an admin.*maker is now an editor/) }] });
+      expect(await writes()).toBe(before);
+      // Made an admin, the same key may.
+      const role = (to: "admin" | "editor") =>
+        db.update(schema.members).set({ role: to }).where(D.and(D.eq(schema.members.boardId, C.board.id), D.eq(schema.members.userId, ed.id)));
+      await role("admin");
+      const { client: again, data: data2 } = await connect(k);
+      expect((await data2("update_settings", { tagline: "By an admin's key" })).changed).toEqual(["tagline"]);
+      expect(await boardRow(C.board.id)).toMatchObject({ name: "Pier", tagline: "By an admin's key" });
+      // Made an editor again, it may not.
+      await role("editor");
+      const { client: third, call: call3 } = await connect(k);
+      expect((await call3("update_settings", { tagline: "Back to editor" })).isError).toBe(true);
+      expect((await boardRow(C.board.id)).tagline).toBe("By an admin's key");
+      await client.close();
+      await again.close();
+      await third.close();
+    });
+
+    it("answers bad values and fields it can't change with a sentence, and saves nothing", async () => {
+      const C = await board("Pier", await user("Lee"));
+      const { client, call } = await connect(await key(C, "write"));
+      const refused = async (args: Record<string, unknown>, text: RegExp) => {
+        const r = await call("update_settings", args);
+        expect(r.isError, JSON.stringify(args)).toBe(true);
+        expect(r.content[0].text).toMatch(text);
+      };
+      await refused({ name: "" }, /Add your product’s name/);
+      await refused({ sections: { roadmap: false, requests: false, changelog: false } }, /Keep at least one part of your page on/);
+      await refused({ brandColor: "blue" }, /^Pick a colour\. \(brandColor\)$/);
+      await refused({ statuses: [{ id: "done", label: "x".repeat(25) }] }, /under 24 characters\. \(statuses\.done\.label\)$/);
+      await refused({ requests: { whoCanPost: "anyone" } }, /requests\.whoCanPost: Invalid option: expected one of "verified"\|"approve"/);
+      await refused({ statuses: [{ id: "shipping", label: "Out" }] }, /no status “shipping”/);
+      await refused({ slug: "taken" }, /can’t change “slug”/);
+      await refused({ customDomain: "roadmap.example.com" }, /can’t change “customDomain”/);
+      await refused({ plan: "paid" }, /can’t change “plan”/);
+      await refused({ members: [] }, /can’t change “members”/);
+      await refused({ logoUrl: "/uploads/00000000-0000-0000-0000-000000000000.png" }, /can’t change “logoUrl”/);
+      // Refused, not dropped: the allowed field beside it isn't saved either.
+      await refused({ name: "Pier Two", slug: "pier-two" }, /can’t change “slug”/);
+      await refused({ requests: { whoCanPost: "approve", moderators: ["x"] } }, /can’t change “requests\.moderators”/);
+      await refused({ toString: "x" }, /^update_settings can’t change “toString”\. It changes only: name/);
+      // "__proto__" never reaches the tool: the SDK's input parsing drops it, so it changes nothing (ops/settings.ts
+      // refuses it by name when it does get there; see its tests).
+      for (const args of [JSON.parse('{"__proto__": {"name": "Pier Two"}}'), { requests: JSON.parse('{"__proto__": {"whoCanPost": "approve"}}') }]) {
+        const r = await call("update_settings", args);
+        expect(r.isError).toBeFalsy();
+        expect(JSON.parse(r.content[0].text)).toMatchObject({ changed: [], settings: { name: "Pier", requests: { whoCanPost: "verified" } } });
+      }
+      expect(await boardRow(C.board.id)).toMatchObject({ name: "Pier", slug: C.board.slug, plan: C.board.plan });
+      expect(await settingsLines(C.board.id)).toEqual([]);
+      await client.close();
+    });
+
+    it("keeps the badge on Free", async () => {
+      const C = await board("Pier", await user("Lee"));
+      await db.update(schema.boards).set({ plan: "free" }).where(D.eq(schema.boards.id, C.board.id));
+      const { client, call } = await connect(await key(C, "write"));
+      const r = await call("update_settings", { badge: false });
+      expect(r).toMatchObject({ isError: true, content: [{ text: expect.stringMatching(/badge comes with Pro/) }] });
+      await client.close();
+    });
+
+    it("never lets a key for board A change board B's settings", async () => {
+      const C = await board("Pier", await user("Lee"));
+      const E = await board("Quay", await user("Kim"));
+      const before = await boardRow(E.board.id);
+      const { client, data } = await connect(await key(C, "write"));
+      const r = await data("update_settings", { name: "Pier Renamed", display: { showVotes: false } });
+      expect(r.settings.name).toBe("Pier Renamed");
+      expect((await boardRow(C.board.id)).name).toBe("Pier Renamed");
+      expect(await boardRow(E.board.id)).toEqual(before);
+      expect(await settingsLines(E.board.id)).toEqual([]);
+      await client.close();
+    });
   });
 });

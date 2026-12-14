@@ -144,12 +144,15 @@ export type Actor = {
 export const signer = (actor: Actor) => (actor.key ? null : actor.user.name);
 
 /**
- * Refreshes a board's cached pages after a change. A server action uses `updateTag`, so the admin reads its own
- * write; an agent's change comes through a route handler, where only `revalidateTag` works (expired at once).
+ * Refreshes a board's cached pages after a change, and any `also` tags. A server action uses `updateTag`, so the
+ * admin reads its own write; an agent's change comes through a route handler, where only `revalidateTag` works
+ * (expired at once).
  */
-export function refreshFor(actor: Actor) {
-  if (actor.key) revalidateTag(`board:${actor.board.id}`, { expire: 0 });
-  else updateTag(`board:${actor.board.id}`);
+export function refreshFor(actor: Actor, ...also: string[]) {
+  for (const tag of [`board:${actor.board.id}`, ...also]) {
+    if (actor.key) revalidateTag(tag, { expire: 0 });
+    else updateTag(tag);
+  }
 }
 
 type ActivityTarget = { itemId: string } | { requestId: string } | { postId: string };

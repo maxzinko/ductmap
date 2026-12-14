@@ -15,7 +15,7 @@ See it live on Ductmap's own board, [roadmap.ductmap.app](https://roadmap.ductma
 - **Changelog:** posts linked to what shipped. Visitors subscribe by email or RSS.
 - **Close the loop:** voters hear back when their idea is accepted, and again when it ships.
 - **Your brand:** one colour generates the whole Material 3 palette, in light and dark.
-- **AI assistants:** connect Claude Code, Cursor or any MCP client to triage requests and write changelog posts. With your own Gemini key, the changelog composer drafts a post from what shipped.
+- **AI assistants:** connect Claude Code, Cursor or any MCP client to triage requests, write changelog posts and adjust the board's settings. With your own Gemini key, the changelog composer drafts a post from what shipped.
 
 ## Self-host
 
