@@ -20,6 +20,7 @@ import {
 } from "@/lib/emails/visitor";
 import type { NoteTag } from "@/lib/post-body";
 import type { Swatch } from "@/lib/palette";
+import { newRequestEmail } from "./emails";
 import { appUrl } from "./instance";
 import { ABOUT, enqueue, UNDO_WINDOW, type Outgoing } from "./outbox";
 import { prefToken } from "./visitors";
@@ -36,10 +37,12 @@ import { prefToken } from "./visitors";
  *   planned, or about a post (the outbox remembers what each email was `about`; cancelled ones don't count).
  * - Emails after a decision wait `UNDO_WINDOW` in the outbox under the decision's group, so its Undo can
  *   `cancelGroup()` them before anyone is emailed.
+ *
+ * The team hears about one thing here too: a new request (`notifyTeamOfRequest`), so it gets the same queue.
  */
 
 type Board = typeof schema.boards.$inferSelect;
-const { visitors, votes, requests, subscriptions, outbox, items, statuses, posts, postItems, boards } = schema;
+const { visitors, votes, requests, subscriptions, outbox, items, statuses, posts, postItems, boards, members, users } = schema;
 
 /* ---------- pure rules (tested) ---------- */
 
@@ -268,11 +271,39 @@ export async function alreadyTold(boardId: string, kinds: string[], ref: string)
 
 type Built = { c: Candidate; mail: BuiltMail };
 
+/**
+ * Queues emails about requests only while those requests exist. Their rows are locked FOR KEY SHARE in the same
+ * transaction as the insert, and deleting a request locks its row FOR UPDATE and then cancels what's queued about it
+ * (src/lib/server/ops/requests.ts, `deleteRequest`). So a delete either waits until these are in and cancels them,
+ * or went through first and nothing is queued. Returns how many were queued.
+ */
+export async function enqueueAboutRequests(boardId: string, requestIds: string[], mails: Outgoing[]) {
+  if (!mails.length) return 0;
+  const ids = [...new Set(requestIds)].sort();
+  return db.transaction(async (tx) => {
+    const there = await tx
+      .select({ id: requests.id })
+      .from(requests)
+      .where(and(eq(requests.boardId, boardId), inArray(requests.id, ids)))
+      .orderBy(requests.id)
+      .for("key share");
+    if (there.length !== ids.length) return 0;
+    return enqueue(mails, tx);
+  });
+}
+
 async function queue(
   board: Board,
   kind: string,
   list: Built[],
-  opts: { group: string; delay?: number; about: (c: Candidate) => string[]; replyTo?: string | null },
+  opts: {
+    group: string;
+    delay?: number;
+    about: (c: Candidate) => string[];
+    replyTo?: string | null;
+    /** The requests these emails are about: queued only while they exist (`enqueueAboutRequests`). */
+    requests?: string[];
+  },
 ) {
   // A suspended board emails no visitors (scripts/suspend-board.mts): nothing is queued, so the outbox doesn't fill
   // with rows the worker would only cancel.
@@ -292,7 +323,7 @@ async function queue(
     delay: opts.delay ?? UNDO_WINDOW,
     about: opts.about(c),
   }));
-  return enqueue(mails);
+  return opts.requests ? enqueueAboutRequests(board.id, opts.requests, mails) : enqueue(mails);
 }
 
 async function build(b: MailBoard, boardId: string, people: Candidate[], make: (c: Candidate, to: MailTo) => BuiltMail): Promise<Built[]> {
@@ -368,7 +399,7 @@ export async function notifyAccepted(
   const built = await build(b, board.id, people, (c, to) =>
     plannedEmail(b, { to, reason: c.reason, item, status: { label: row.label, kind: row.kind }, target: targetFor(row.item), note: opts.note }),
   );
-  return queue(board, "planned", built, { group: opts.group, about: () => [ref, `request:${request.id}`] });
+  return queue(board, "planned", built, { group: opts.group, about: () => [ref, `request:${request.id}`], requests: [request.id] });
 }
 
 /** Marked Under review: its voters and author hear the team is looking. Once per request. */
@@ -382,7 +413,7 @@ export async function notifyReview(board: Board, opts: { requestId: string; grou
   const built = await build(b, board.id, people, (c, to) =>
     reviewEmail(b, { to, reason: c.reason, request: { title: request.title, url: links.request(b, request.id) } }),
   );
-  return queue(board, "review", built, { group: opts.group, about: () => [ref] });
+  return queue(board, "review", built, { group: opts.group, about: () => [ref], requests: [request.id] });
 }
 
 /** Declined: the author gets the team's reason (prototype 30: "<author> will get an email with your reason"). */
@@ -402,7 +433,7 @@ export async function notifyDeclined(board: Board, opts: { requestId: string; re
       by: opts.by,
     }),
   );
-  return queue(board, "declined", built, { group: opts.group, about: () => [ref] });
+  return queue(board, "declined", built, { group: opts.group, about: () => [ref], requests: [request.id] });
 }
 
 /**
@@ -423,7 +454,11 @@ export async function notifyMerged(board: Board, opts: { requestId: string; targ
   const built = await build(b, board.id, people, (c, to) =>
     mergedEmail(b, { to, reason: c.reason, from: { title: request.title }, into: { title: into.title, url: links.request(b, into.id), status, votes: n } }),
   );
-  return queue(board, "merged", built, { group: opts.group, about: () => [`request:${request.id}`, `request:${into.id}`] });
+  return queue(board, "merged", built, {
+    group: opts.group,
+    about: () => [`request:${request.id}`, `request:${into.id}`],
+    requests: [request.id, into.id],
+  });
 }
 
 /** A new public reply from the team: the request's voters and author get it, with Reply-To the teammate. */
@@ -443,7 +478,75 @@ export async function notifyReply(board: Board, opts: { requestId: string; text:
       replyTo: opts.by.email,
     }),
   );
-  return queue(board, "reply", built, { group: opts.group, about: () => [`request:${request.id}`], replyTo });
+  return queue(board, "reply", built, { group: opts.group, about: () => [`request:${request.id}`], replyTo, requests: [request.id] });
+}
+
+/* ---------- the team ---------- */
+
+/**
+ * A link from an email into the admin for one board: /admin/open makes it the browser's current board (if the
+ * reader is on its team) before opening `path`, so someone on several boards lands on the right one.
+ */
+export const adminLink = (boardId: string, path: string) => `${appUrl()}/admin/open?board=${boardId}&to=${encodeURIComponent(path)}`;
+
+/**
+ * A new request reached the team: "New request" to everyone on the board's team, from their account's address, but
+ * the request's author (a teammate posting on their own board knows already). Called once, when the request is
+ * posted (src/lib/server/visitors.ts, `postRequest`): with "Anyone with a verified email" it's public then, since a
+ * post only counts once the visitor confirmed their email; with "Only after approval" it waits in the inbox as
+ * pending, and approving it later sends nothing more. Off when the board turned off `requests.notifyTeam`.
+ *
+ * Queued without a delay (there's no Undo to wait for), about the request and only while it exists, so deleting it
+ * stops what hasn't gone. Its links go through `adminLink`. Returns how many emails were queued.
+ */
+export async function notifyTeamOfRequest(board: Board, requestId: string) {
+  if (!settingsWithDefaults(board.settings).requests.notifyTeam) return 0;
+  const [r] = await db
+    .select({
+      id: requests.id,
+      title: requests.title,
+      description: requests.description,
+      type: requests.type,
+      status: requests.status,
+      authorName: visitors.name,
+      authorEmail: visitors.email,
+    })
+    .from(requests)
+    .leftJoin(visitors, eq(visitors.id, requests.authorId))
+    .where(and(eq(requests.id, requestId), eq(requests.boardId, board.id)));
+  if (!r || (r.status !== "new" && r.status !== "pending")) return 0;
+  const team = await db
+    .select({ email: users.email })
+    .from(members)
+    .innerJoin(users, eq(users.id, members.userId))
+    .where(eq(members.boardId, board.id));
+  const author = r.authorEmail?.trim().toLowerCase();
+  const seen = new Set<string>();
+  const to = team
+    .map((t) => t.email.trim())
+    .filter((email) => {
+      const key = email.toLowerCase();
+      if (key === author || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  if (!to.length) return 0;
+  const mail = newRequestEmail({
+    board: board.name,
+    title: r.title,
+    description: r.description,
+    // As the inbox shows a visitor: their name, or the start of their email.
+    author: r.authorName?.trim() || r.authorEmail?.split("@")[0] || "Someone",
+    type: r.type,
+    pending: r.status === "pending",
+    url: adminLink(board.id, `/admin/requests?request=${r.id}`),
+    settingsUrl: adminLink(board.id, "/admin/settings#requests"),
+  });
+  return enqueueAboutRequests(
+    board.id,
+    [r.id],
+    to.map((email) => ({ ...mail, to: email, kind: "new_request", boardId: board.id, about: [`request:${r.id}`] })),
+  );
 }
 
 /* ---------- the changelog ---------- */

@@ -99,6 +99,75 @@ export function inviteEmail(opts: {
   };
 }
 
+/**
+ * The start of a visitor's description on one line, cut at a word near `max` characters. Counted in code points, so
+ * a cut never splits an emoji in half.
+ */
+export function excerpt(text: string, max = 200): string {
+  const flat = Array.from(text.replace(/\s+/g, " ").trim());
+  if (flat.length <= max) return flat.join("");
+  const cut = flat.slice(0, max).join("");
+  const space = cut.lastIndexOf(" ");
+  return `${(space > cut.length * 0.6 ? cut.slice(0, space) : cut).replace(/[\s.,;:!?-]+$/, "")}…`;
+}
+
+/**
+ * A new request reached the team (to everyone on it but the request's author): public and open for votes, or
+ * waiting for approval. The title, excerpt and author's name are the visitor's words, escaped. One button opens it
+ * in the Requests inbox (`url`); the footer says where an owner or admin turns these off (`settingsUrl`): editors get
+ * them too, and can't change settings.
+ */
+export function newRequestEmail(opts: {
+  board: string;
+  title: string;
+  description: string;
+  author: string;
+  type: "feature" | "bug";
+  pending: boolean;
+  url: string;
+  settingsUrl: string;
+}): Omit<Mail, "to"> {
+  const title = opts.title.replace(/\s+/g, " ").trim();
+  const chars = Array.from(title);
+  const short = chars.length > 80 ? `${chars.slice(0, 79).join("")}…` : title;
+  // A header is one line: a board name with a line break can't add one.
+  const board = opts.board.replace(/[\r\n]+/g, " ");
+  const what = opts.type === "bug" ? "bug report" : "request";
+  const ex = excerpt(opts.description);
+  const state = opts.pending
+    ? "It’s waiting for your approval. Only your team sees it until someone approves it."
+    : "It’s on your public page now, open for votes.";
+  const off = (where: string) => `An owner or admin can turn these emails off in ${where}.`;
+  return {
+    subject: opts.pending ? `New ${what} to approve on ${board}: ${short}` : `New ${what} on ${board}: ${short}`,
+    text: [
+      `${opts.author} posted a new ${what} on ${opts.board}.`,
+      "",
+      title,
+      ...(ex ? [ex] : []),
+      "",
+      state,
+      "",
+      `Open it in Requests:`,
+      opts.url,
+      "",
+      `You’re getting this because you’re on ${opts.board}’s team. ${off("Settings → Requests")}`,
+      opts.settingsUrl,
+    ].join("\n"),
+    html: layout({
+      preheader: `${opts.author}: ${short}`,
+      body:
+        `<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:600">${opts.pending ? `A new ${what} to approve` : `A new ${what} on ${esc(opts.board)}`}</h1>` +
+        `<p style="margin:0 0 16px">${esc(opts.author)} posted it on ${esc(opts.board)}.</p>` +
+        `<p style="margin:0 0 ${ex ? 8 : 16}px;font-size:18px;line-height:1.4;font-weight:600;word-break:break-word">${esc(title)}</p>` +
+        (ex ? `<p style="margin:0 0 16px;color:#6b6876;word-break:break-word">${esc(ex)}</p>` : "") +
+        `<p style="margin:0 0 24px;padding:12px 16px;border-radius:16px;background:#ece6ff;color:#2a1a6e">${esc(state)}</p>` +
+        `<p style="margin:0">${button(opts.url, opts.pending ? "Review it" : "Open in Requests")}</p>`,
+      footer: `You’re getting this because you’re on ${esc(opts.board)}’s team. ${off(`<a href="${esc(opts.settingsUrl)}" style="color:#6b6876">Settings → Requests</a>`)}`,
+    }),
+  };
+}
+
 export function testEmail(opts: { instance: string }): Omit<Mail, "to"> {
   return {
     subject: `Email works for ${opts.instance}`,

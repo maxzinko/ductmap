@@ -16,7 +16,7 @@ const base: Work = {
       { id: "c", name: "Reports" },
     ],
   },
-  requests: { whoCanPost: "verified", suggestDuplicates: true, duplicateMethod: "keywords", declineTemplates: [{ name: "No", body: "Not now." }] },
+  requests: { whoCanPost: "verified", suggestDuplicates: true, duplicateMethod: "keywords", declineTemplates: [{ name: "No", body: "Not now." }], notifyTeam: true },
   changelog: { digest: "weekly", emailFooter: "minimal", defaultArt: "shapes" },
   ai: { on: true, dup: true, draft: true, summary: true, key: "", removeKey: false },
   smtp: { host: "", port: "587", security: "starttls", user: "", password: "", from: "" },
@@ -38,6 +38,14 @@ describe("change counting (the Save bar)", () => {
     w.statuses[0].label = "Ideas";
     expect(changeCount(w, base)).toBe(4);
     expect(dirtySections(w, base, [...ORDER])).toEqual(["general", "roadmap", "requests"]);
+  });
+
+  it("turning off the team's new-request email is one change, in Requests", () => {
+    const w = clone();
+    w.requests.notifyTeam = false;
+    expect(changeCount(w, base)).toBe(1);
+    expect(dirtySections(w, base, [...ORDER])).toEqual(["requests"]);
+    expect(patchOf(w, base).requests?.notifyTeam).toBe(false);
   });
 
   it("setting a value back is no change", () => {

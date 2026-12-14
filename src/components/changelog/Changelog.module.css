@@ -229,6 +229,8 @@
 /* ============ rail ============ */
 .rail {
   display: grid;
+  /* minmax(0, …): a long unbroken release title wraps instead of widening the rail past its column */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   position: sticky;
   top: 92px;
@@ -334,11 +336,13 @@
   margin: 12px -8px 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 .jump a {
   display: grid;
-  grid-template-columns: 14px 1fr auto;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
   gap: 12px;
   align-items: center;
   padding: 10px 12px;

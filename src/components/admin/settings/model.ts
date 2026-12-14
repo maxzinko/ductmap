@@ -32,7 +32,13 @@ export type Work = {
   statuses: StatusDraft[];
   display: { showBugs: boolean; showVotes: boolean; showFilterCounts: boolean };
   areas: { list: AreaDraft[]; show: boolean };
-  requests: { whoCanPost: "verified" | "approve"; suggestDuplicates: boolean; duplicateMethod: "keywords" | "gemini"; declineTemplates: DeclineTemplate[] };
+  requests: {
+    whoCanPost: "verified" | "approve";
+    suggestDuplicates: boolean;
+    duplicateMethod: "keywords" | "gemini";
+    declineTemplates: DeclineTemplate[];
+    notifyTeam: boolean;
+  };
   changelog: { digest: "instant" | "weekly"; emailFooter: "minimal" | "links"; defaultArt: HeroArt };
   /** `key`: a new Gemini key typed here ("" keeps the saved one). `removeKey`: forget the saved one. */
   ai: AiFlags & { key: string; removeKey: boolean };

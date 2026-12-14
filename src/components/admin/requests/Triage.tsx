@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { acceptRequest, declineRequest, editRequest, mergeRequest, moveRequest, saveDeclineTemplates, undoDecision } from "@/app/admin/requests/actions";
+import { acceptRequest, declineRequest, deleteRequest, editRequest, mergeRequest, moveRequest, saveDeclineTemplates, undoDecision } from "@/app/admin/requests/actions";
 import type { DeclineTemplate } from "@/db/schema";
 import { matcher } from "@/lib/similar";
 import { AdminPage } from "../AdminPage";
@@ -9,6 +9,7 @@ import { Avatar } from "../Avatar";
 import { EmptyState, Skeleton } from "../States";
 import { Badge } from "../../ui/Badge";
 import { buttonClass } from "../../ui/Button";
+import { useConfirm } from "../../ui/ConfirmDialog";
 import { Icon } from "../../ui/Icon";
 import { PieceLayers, segmentedStyles as seg } from "../../ui/Segmented";
 import { Deco } from "../../ui/Shapes";
@@ -51,7 +52,8 @@ function useNarrow() {
   );
 }
 
-type Patch = { id: string; patch: Partial<TriageRequest> };
+/** A change to show at once: new fields for a request, or `remove` for one that's being deleted. */
+type Patch = { id: string; patch?: Partial<TriageRequest>; remove?: true };
 
 /**
  * The Requests screen: filter and sort in the head, the inbox, and the selected request with every decision one
@@ -62,9 +64,12 @@ export function Triage({ data, open }: { data: TriageData; /** A request to show
   const boardId = useBoardId();
   const start = open ? data.requests.find((r) => r.id === open) : undefined;
   const snack = useSnackbar();
+  const confirm = useConfirm();
   const narrow = useNarrow();
   const [, startTransition] = useTransition();
-  const [reqs, patch] = useOptimistic(data.requests, (state, p: Patch) => state.map((r) => (r.id === p.id ? { ...r, ...p.patch } : r)));
+  const [reqs, patch] = useOptimistic(data.requests, (state, p: Patch) =>
+    p.remove ? state.filter((r) => r.id !== p.id) : state.map((r) => (r.id === p.id ? { ...r, ...p.patch } : r)),
+  );
   const [filter, setFilter] = useState<Filter>(start && !inFilter(start, "new") ? "all" : "new");
   const [sort, setSort] = useState<Sort>("new");
   const [q, setQ] = useState("");
@@ -228,6 +233,58 @@ export function Triage({ data, open }: { data: TriageData; /** A request to show
     const status = to === "review" ? "review" : "new";
     const message = to === "approve" ? "Approved. It’s on the public page now." : to === "review" ? `Marked under review. ${plural(r.votes, "voter")} will hear by email.` : "Moved back to New.";
     decide(r, { status, ...(to === "reopen" ? { declineReason: null } : {}) }, () => moveRequest(boardId, { id: r.id, to }), message, to === "review" ? r.votes : 0);
+  };
+
+  /**
+   * The requests deleting `r` takes with it: the ones merged into it, down the chain (deleteRequest in
+   * src/lib/server/ops/requests.ts). None when it was merged into a request that's still here: they move there.
+   */
+  const duplicatesOf = (r: TriageRequest) => {
+    if (r.status === "merged" && r.mergedIntoId && byId.has(r.mergedIntoId)) return 0;
+    const found = new Set<string>([r.id]);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const q of reqs)
+        if (q.mergedIntoId && found.has(q.mergedIntoId) && !found.has(q.id)) {
+          found.add(q.id);
+          grew = true;
+        }
+    }
+    return found.size - 1;
+  };
+
+  /** Delete for good, after a yes: no Undo here, since its votes and history go with it. */
+  const remove = async (r: TriageRequest) => {
+    // Pending and merged requests aren't on the public page.
+    const where = r.status === "pending" || r.status === "merged" ? "It leaves your inbox" : "It comes off your inbox and the public page";
+    const what = r.votes > 0 ? ` with its ${plural(r.votes, "vote")} and history` : " with its history";
+    const n = duplicatesOf(r);
+    const dupes = n === 0 ? "" : n === 1 ? ", and the request merged into it" : `, and the ${n} requests merged into it`;
+    const item = r.status === "accepted" && r.itemId ? " The roadmap item it’s on stays." : "";
+    const instead = r.status === "new" || r.status === "review" || r.status === "pending" ? " To answer the author instead, decline it." : "";
+    const ok = await confirm({
+      title: `Delete “${r.title}”?`,
+      body: `${where}${what}${dupes}. Nobody is emailed.${item}${instead} This can’t be undone.`,
+      confirmLabel: "Delete",
+      confirmIcon: "delete",
+      destructive: true,
+    });
+    if (!ok) return;
+    setFlow(null);
+    setSel(neighbour(r.id));
+    setSwap((n) => n + 1);
+    setBusy(true);
+    startTransition(async () => {
+      patch({ id: r.id, remove: true });
+      const res = await deleteRequest(boardId, { id: r.id });
+      setBusy(false);
+      if (!res.ok) {
+        setSel(r.id);
+        snack.show({ message: res.error });
+        return;
+      }
+      snack.show({ message: `Deleted “${r.title}”.` });
+    });
   };
 
   const saveTemplates = (list: DeclineTemplate[]) => {
@@ -456,6 +513,7 @@ export function Triage({ data, open }: { data: TriageData; /** A request to show
             onCancel={() => setFlow(null)}
             onCommit={commit}
             onMove={move}
+            onDelete={(r) => void remove(r)}
             onBack={() => {
               setDetail(false);
               setFlow(null);

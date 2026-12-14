@@ -220,6 +220,35 @@ describe.runIf(!!url)("the admin's current board (database)", () => {
     expect(request.set).toEqual([mayaSecond.id]);
   });
 
+  /* ---------- links from emails: /admin/open ---------- */
+
+  async function open(query: string) {
+    const { GET } = await import("@/app/admin/open/route");
+    const res = await GET(new Request(`http://localhost/admin/open?${query}`));
+    return { status: res.status, to: res.headers.get("location")?.replace(/^https?:\/\/[^/]+/, "") };
+  }
+
+  it("opens an email's link on the board it's about, when the user is on its team", async () => {
+    as(maya, mayaFirst.id);
+    const r = await open(`board=${mayaSecond.id}&to=${encodeURIComponent("/admin/requests?request=abc")}`);
+    expect(r).toEqual({ status: 303, to: "/admin/requests?request=abc" });
+    expect(request.set).toEqual([mayaSecond.id]);
+    expect((await open(`board=${mayaFirst.id}&to=${encodeURIComponent("/admin/settings#requests")}`)).to).toBe("/admin/settings#requests");
+  });
+
+  it("never switches to a board the user isn't on, and only opens admin pages", async () => {
+    as(maya, mayaFirst.id);
+    expect(await open(`board=${samsBoard.id}&to=${encodeURIComponent("/admin/requests")}`)).toEqual({ status: 303, to: "/admin/requests" });
+    expect(await open(`board=not-a-uuid&to=${encodeURIComponent("/admin/requests")}`)).toEqual({ status: 303, to: "/admin/requests" });
+    expect(request.set).toEqual([]);
+    for (const to of ["https://evil.example/admin", "//evil.example/admin", "/requests", "/admin/open?board=x"])
+      expect((await open(`board=${mayaSecond.id}&to=${encodeURIComponent(to)}`)).to).toBe("/admin");
+    request.user = null;
+    request.set = [];
+    expect((await open(`board=${mayaSecond.id}&to=${encodeURIComponent("/admin/requests")}`)).to).toBe("/admin/requests");
+    expect(request.set).toEqual([]);
+  });
+
   it("won't switch anything for someone signed out", async () => {
     request.user = null;
     request.set = [];

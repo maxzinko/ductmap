@@ -46,6 +46,11 @@ export async function editRequest(boardId: string, input: { id: string; title: s
   return action(async () => ops.editRequest(await forBoard("editor", boardId), input));
 }
 
+/** Delete for good, whatever its status: its votes and history go, unsent emails about it stop, nobody is told. No Undo. */
+export async function deleteRequest(boardId: string, input: { id: string }): Promise<ActionResult<{ title: string; votes: number; duplicates: number }>> {
+  return action(async () => ops.deleteRequest(await forBoard("editor", boardId), input));
+}
+
 /* ---------------- undo ---------------- */
 
 /** Reverses a decision exactly, from what its activity line recorded. Only while nothing else changed the request. */
@@ -67,6 +72,19 @@ export async function undoDecision(boardId: string, key: string): Promise<Action
       const now = fields(r);
       if (now.status !== data.after.status || now.title !== data.after.title || now.reply !== data.after.reply)
         throw new AdminError("It changed since, so it can’t be undone. Reload to see the latest.");
+      // A merge's votes went to the request it joined. Once that's deleted (or the merge now points past it), they're
+      // gone, and undoing would bring the request back without them.
+      if (log.kind === ops.KINDS.merge && data.after.mergedIntoId) {
+        const [into] =
+          now.mergedIntoId === data.after.mergedIntoId
+            ? await tx
+                .select({ id: requests.id })
+                .from(requests)
+                .where(and(eq(requests.boardId, boardId), eq(requests.id, data.after.mergedIntoId)))
+                .for("key share")
+            : [];
+        if (!into) throw new AdminError("The request it was merged into was deleted, so this merge can’t be undone.");
+      }
       const fx = data.effects ?? {};
 
       if (fx.addedItemVotes?.length && !fx.createdItemId)

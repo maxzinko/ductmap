@@ -14,8 +14,8 @@ In the admin, open **Settings → AI agents**, give the key a name (the assistan
 pick what it can do:
 
 - **Read only**: looks at the roadmap, requests and changelog. It can't change anything.
-- **Read and write**: also accepts, merges and declines requests, replies, moves and edits items, and drafts and
-  publishes posts.
+- **Read and write**: also accepts, merges, declines and deletes requests, replies, moves and edits items, and drafts
+  and publishes posts.
 
 The key looks like `dm_live_` and 48 characters. Ductmap shows it once and keeps only a hash, so copy it then. Owners
 and admins can make keys. A board can have 20.
@@ -113,6 +113,7 @@ then, use one of the clients above.
 | `accept_request` | write | Accept onto the roadmap: link to an item or create one. |
 | `merge_request` | write | Merge a duplicate into another open request. Its votes move. |
 | `decline_request` | write | Decline with a reason. The reason is public and emailed to the author. |
+| `delete_request` | write | Delete a request for good, with its votes, history and the duplicates merged into it. Nobody is emailed, and it can't be undone. |
 | `reply_to_request` | write | Set the team's public reply. Voters and the author are emailed. |
 | `mark_under_review` | write | Tell voters and the author the team is looking. |
 | `draft_post`, `update_post` | write | Write or edit a changelog post. |
@@ -128,8 +129,9 @@ An assistant's changes send the same emails as the admin's: "It shipped" and "It
 in the outbox before they go out, and nobody hears the same news twice. Emails from an assistant are signed by the
 team ("The Harbor team"), not by a person.
 
-Tools that email people say so in their descriptions, so a good assistant asks you before it uses them. You can also
-turn the emails off per call (`email_voters: false` on `move_item` and `accept_request`).
+Tools that email people say so in their descriptions, so a good assistant asks you before it uses them, and before
+it deletes a request. You can also turn the emails off per call (`email_voters: false` on `move_item` and
+`accept_request`).
 
 ### Limits
 

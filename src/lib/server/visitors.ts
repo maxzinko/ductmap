@@ -5,6 +5,7 @@ import { db, schema } from "@/db";
 import { settingsWithDefaults, type VisitorAction } from "@/db/schema";
 import { authSecret, mode } from "./instance";
 import { LIMITS } from "./limits";
+import { notifyTeamOfRequest } from "./notify";
 import { sha256 } from "./secrets";
 
 /**
@@ -281,10 +282,17 @@ export async function setVote(board: Board, visitorId: string, target: "item" | 
   if (!(await votable(board, target, id))) throw new VisitorError("That idea isn’t open for votes any more.", "gone");
   const column = target === "item" ? schema.votes.itemId : schema.votes.requestId;
   if (on) {
-    await db
-      .insert(schema.votes)
-      .values({ boardId: board.id, visitorId, confirmed: true, ...(target === "item" ? { itemId: id } : { requestId: id }) })
-      .onConflictDoUpdate({ target: [schema.votes.visitorId, column], set: { confirmed: true } });
+    try {
+      await db
+        .insert(schema.votes)
+        .values({ boardId: board.id, visitorId, confirmed: true, ...(target === "item" ? { itemId: id } : { requestId: id }) })
+        .onConflictDoUpdate({ target: [schema.votes.visitorId, column], set: { confirmed: true } });
+    } catch (error) {
+      // Deleted between the check and the vote (a foreign key violation): the same answer as an idea that's gone.
+      const e = error as { code?: string; cause?: { code?: string } } | null;
+      if ((e?.code ?? e?.cause?.code) === "23503") throw new VisitorError("That idea isn’t open for votes any more.", "gone");
+      throw error;
+    }
   } else {
     await db.delete(schema.votes).where(and(eq(schema.votes.visitorId, visitorId), eq(column, id)));
   }
@@ -324,11 +332,15 @@ async function postsThisHour(visitorId: string, tx: Pick<typeof db, "select"> = 
   return n;
 }
 
+/**
+ * Posts a request from a confirmed visitor: public as `new`, or `pending` when the board approves posts first. Every
+ * way in ends here (a confirmed browser posting, the code, the emailed link), so this is where the team hears of it.
+ */
 export async function postRequest(board: Board, visitorId: string, input: { type: "feature" | "bug"; title: string; details: string }) {
   const settings = settingsWithDefaults(board.settings);
   if (!settings.sections.requests) throw new VisitorError("This board isn’t taking requests right now.", "gone");
   const pending = settings.requests.whoCanPost === "approve";
-  return db.transaction(async (tx) => {
+  const posted = await db.transaction(async (tx) => {
     // One visitor's posts queue up here, so parallel posts can't all pass the hourly limit.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`visitor-post:${visitorId}`}))`);
     if ((await postsThisHour(visitorId, tx)) >= POSTS_PER_HOUR) throw new VisitorError(TOO_MANY_POSTS, "throttled");
@@ -347,6 +359,14 @@ export async function postRequest(board: Board, visitorId: string, input: { type
     await tx.insert(schema.votes).values({ boardId: board.id, visitorId, requestId: request.id, confirmed: true });
     return { requestId: request.id, pending };
   });
+  // Queued once the post is in, so the outbox sends it (and retries) after the visitor's response. A failure here
+  // costs the team an email, never the visitor their post.
+  try {
+    await notifyTeamOfRequest(board, posted.requestId);
+  } catch (error) {
+    console.error("[ductmap] Couldn't queue the new-request email for the team:", error);
+  }
+  return posted;
 }
 
 export async function runAction(board: Board, visitorId: string, action: VisitorAction): Promise<ActionResult> {

@@ -71,6 +71,8 @@ export type BoardSettings = {
     suggestDuplicates: boolean;
     duplicateMethod: "keywords" | "gemini";
     declineTemplates: DeclineTemplate[];
+    /** Email everyone on the team when a request first reaches them (src/lib/server/notify.ts, `notifyTeamOfRequest`). */
+    notifyTeam: boolean;
   };
   changelog: { digest: "instant" | "weekly"; defaultArt: HeroArt };
 };
@@ -101,7 +103,7 @@ export const boardSettingsDefaults: BoardSettings = {
   showFilterCounts: false,
   showAreas: true,
   emailFooter: "minimal",
-  requests: { whoCanPost: "verified", suggestDuplicates: true, duplicateMethod: "keywords", declineTemplates: DEFAULT_DECLINE_TEMPLATES },
+  requests: { whoCanPost: "verified", suggestDuplicates: true, duplicateMethod: "keywords", declineTemplates: DEFAULT_DECLINE_TEMPLATES, notifyTeam: true },
   changelog: { digest: "weekly", defaultArt: "shapes" },
 };
 

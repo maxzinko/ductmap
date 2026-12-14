@@ -48,6 +48,7 @@ export function Pane({
   onCancel,
   onCommit,
   onMove,
+  onDelete,
   onBack,
 }: {
   r: TriageRequest | null;
@@ -63,6 +64,8 @@ export function Pane({
   onCancel: () => void;
   onCommit: CommitStep;
   onMove: (r: TriageRequest, to: Move) => void;
+  /** Asks first (it can't be undone), then deletes. */
+  onDelete: (r: TriageRequest) => void;
   onBack: () => void;
 }) {
   if (!r)
@@ -202,6 +205,10 @@ export function Pane({
                   <button type="button" className={buttonClass("text")} disabled={busy} onClick={() => onOpen("edit")}>
                     <Icon name="edit" />
                     Edit
+                  </button>
+                  <button type="button" className={buttonClass("text")} disabled={busy} onClick={() => onDelete(r)}>
+                    <Icon name="delete" />
+                    Delete
                   </button>
                 </div>
                 <Hint r={r} />

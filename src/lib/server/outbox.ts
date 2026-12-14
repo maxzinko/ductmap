@@ -1,6 +1,6 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { and, eq, isNotNull, isNull, lt, lte, ne, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { db, schema } from "@/db";
 import { emailConfig, mode } from "./instance";
@@ -124,6 +124,32 @@ async function suspended(boardId: string) {
 
 /** The private header that holds `about` (space-padded, so `like '% item:<id> %'` finds one ref). */
 export const ABOUT = "x-ductmap-about";
+
+/**
+ * Cancels every unsent email of a board about any of `refs` ("request:<id>"), whichever decision queued it: what's
+ * about something deleted has nothing left to say. `keep` spares the ones also about a ref starting with it: deleting
+ * a request leaves "It's on the roadmap" (about its item too, `keep: "item:"`), since the item stays. Pass a
+ * transaction as `tx` to cancel atomically with the delete. Returns how many were stopped.
+ */
+export async function cancelAbout(boardId: string, refs: string[], opts: { keep?: string; tx?: Pick<typeof db, "update"> } = {}) {
+  if (!refs.length) return 0;
+  // strpos, not like: a ref is matched as it is, with no wildcards to escape.
+  const about = sql`coalesce(${schema.outbox.headers}->>${ABOUT}, '')`;
+  const rows = await (opts.tx ?? db)
+    .update(schema.outbox)
+    .set({ cancelledAt: new Date() })
+    .where(
+      and(
+        eq(schema.outbox.boardId, boardId),
+        isNull(schema.outbox.sentAt),
+        isNull(schema.outbox.cancelledAt),
+        or(...refs.map((ref) => sql`strpos(${about}, ${` ${ref} `}) > 0`)),
+        opts.keep ? sql`strpos(${about}, ${` ${opts.keep}`}) = 0` : undefined,
+      ),
+    )
+    .returning({ id: schema.outbox.id });
+  return rows.length;
+}
 
 /** Splits the stored headers back into Mail fields (the sender name and reply-to ride along as private headers). */
 function unpack(headers: Record<string, string>): Stored {

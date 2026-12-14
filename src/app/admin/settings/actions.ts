@@ -87,6 +87,8 @@ const requestsInput = z.object({
       }),
     )
     .max(20),
+  // Optional, so a tab opened before this setting existed still saves; left out, the saved value stays.
+  notifyTeam: z.boolean().optional(),
 });
 
 const changelogInput = z.object({
@@ -159,7 +161,7 @@ export async function saveSettings(boardId: string, patch: Partial<Work>): Promi
       }
       if (display) Object.assign(next, display);
       if (areas) next.showAreas = areas.show;
-      if (requests) next.requests = requests;
+      if (requests) next.requests = { ...requests, notifyTeam: requests.notifyTeam ?? current.requests.notifyTeam };
       if (changelog) {
         next.emailFooter = changelog.emailFooter;
         next.changelog = { digest: changelog.digest, defaultArt: changelog.defaultArt };

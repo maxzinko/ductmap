@@ -11,7 +11,7 @@ See it live on Ductmap's own board, [roadmap.ductmap.app](https://roadmap.ductma
 ## What you get
 
 - **Roadmap:** features and bugs in Backlog, Planned, In progress and Shipped. Rename, recolour or hide any status.
-- **Requests:** people suggest ideas and vote. Similar ideas show up while they type, so they vote instead of posting a duplicate.
+- **Requests:** people suggest ideas and vote. Similar ideas show up while they type, so they vote instead of posting a duplicate. Your team gets an email for each new one, and can delete the ones that shouldn't be there.
 - **Changelog:** posts linked to what shipped. Visitors subscribe by email or RSS.
 - **Close the loop:** voters hear back when their idea is accepted, and again when it ships.
 - **Your brand:** one colour generates the whole Material 3 palette, in light and dark.

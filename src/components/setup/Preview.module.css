@@ -693,6 +693,13 @@
   gap: 6px;
   margin-bottom: 8px;
 }
+/* titles and text come from visitors: a long unbroken word wraps instead of pushing the row wider */
+.req :is(h3, .h3),
+.req p,
+.cardT,
+.rel :is(h2, .h2) {
+  overflow-wrap: anywhere;
+}
 .req :is(h3, .h3) {
   font: 500 17px/24px var(--f);
   font-variation-settings: normal;
@@ -740,6 +747,8 @@
 }
 .rail {
   display: grid;
+  /* minmax(0, …): the cards keep the column's 320px whatever is inside them */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .railCard {
@@ -924,6 +933,8 @@
   margin: 12px 0 0;
   padding: 0;
   display: grid;
+  /* minmax(0, …): a long release title is cut with an ellipsis instead of widening the list past the page */
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 .jump li {

@@ -61,6 +61,18 @@ export function RequestsSection() {
         </Row>
       </Grp>
 
+      <Grp title="Your team">
+        <Row>
+          <Line
+            id="rq-team"
+            title="Email the team about new requests"
+            sub={q.whoCanPost === "approve" ? "Everyone on the team hears when one is waiting for approval." : "Everyone on the team hears when one goes live."}
+          >
+            <Switch checked={q.notifyTeam} onChange={() => edit((w) => void (w.requests.notifyTeam = !w.requests.notifyTeam))} aria-labelledby="rq-team" aria-describedby="rq-team-d" />
+          </Line>
+        </Row>
+      </Grp>
+
       <Grp title="Duplicates">
         <Row>
           <Line id="rq-dup" title="Suggest similar requests while people type" sub="So visitors vote for an idea instead of posting it twice.">

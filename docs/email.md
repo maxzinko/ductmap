@@ -2,7 +2,9 @@
 
 Ductmap sends two kinds of email:
 
-- **To your team:** sign-in links with a 6-digit code, and invites.
+- **To your team:** sign-in links with a 6-digit code, invites, and an email to everyone on the team when a new request
+  arrives: when it goes public, or when it's waiting for approval if posts need it. Turn that one off in
+  Settings → Requests.
 - **To visitors:** the code that confirms their address, then the close-the-loop emails. Those tell people when their
   idea is planned, shipped, declined or merged, when the team replies, when a changelog post goes out, and once a
   week the digest for people who chose it.
@@ -68,12 +70,13 @@ email works, so votes and requests wait.
 
 ## How sending works
 
-Close-the-loop emails and the digest go into a queue first. Emails caused by something the team did wait a minute
+Close-the-loop emails, the digest and the team's new-request emails go into a queue first. Emails caused by something the team did wait a minute
 before they're sent, which is the window for Undo in the admin: undo a decision and its emails are never sent. A background job in the app sends what's due every 15
 seconds. If the mail server refuses or times out, the job tries again with growing pauses: 1 minute, 2, 4, 8, up
 to 6 tries. After that the email is dropped and the reason goes to the log.
 
 The queue keeps a record of each email so nobody hears the same news twice. After 30 days it drops the email's text
-and keeps the record.
+and keeps the record. Deleting a request stops the emails about it that haven't gone out yet,
+except "It's on the roadmap": that one is about its roadmap item, which stays.
 
 Sign-in emails and visitor codes skip the queue and go out straight away.

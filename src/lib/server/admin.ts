@@ -154,16 +154,40 @@ export function refreshFor(actor: Actor) {
 
 type ActivityTarget = { itemId: string } | { requestId: string } | { postId: string };
 
-/** Adds a line to an item's, request's or post's history. An agent's lines carry its key and the key's name. */
-export async function logActivity(actor: Actor, target: ActivityTarget, kind: string, data: Record<string, unknown> = {}) {
-  await db.insert(schema.activity).values({
-    boardId: actor.board.id,
-    actorId: actor.user.id,
-    apiKeyId: actor.key?.id ?? null,
-    kind,
-    data: actor.key ? { ...data, agent: actor.key.name } : data,
-    ...target,
-  });
+/** Postgres's error code and constraint (Drizzle wraps the driver's error in `cause`). */
+function pgError(error: unknown): { code?: string; constraint_name?: string } {
+  const e = error as { code?: string; cause?: { code?: string } } | null;
+  return (e?.code ? e : e?.cause) ?? {};
+}
+
+/**
+ * Adds a line to an item's, request's or post's history, or the board's (`null`: what it was about is gone). An
+ * agent's lines carry its key and the key's name. Pass a transaction as `tx` to log atomically with the change.
+ *
+ * Outside a transaction, a line for something deleted since (a request deleted right after a decision on it
+ * committed) is skipped rather than failing the change it records: that history went with it.
+ */
+export async function logActivity(
+  actor: Actor,
+  target: ActivityTarget | null,
+  kind: string,
+  data: Record<string, unknown> = {},
+  tx?: Pick<typeof db, "insert">,
+) {
+  try {
+    await (tx ?? db).insert(schema.activity).values({
+      boardId: actor.board.id,
+      actorId: actor.user.id,
+      apiKeyId: actor.key?.id ?? null,
+      kind,
+      data: actor.key ? { ...data, agent: actor.key.name } : data,
+      ...target,
+    });
+  } catch (error) {
+    const pg = pgError(error);
+    const gone = pg.code === "23503" && /^activity_(item|request|post)_id_/.test(pg.constraint_name ?? "");
+    if (tx || !target || !gone) throw error;
+  }
 }
 
 /** The result shape every admin action returns: a sentence to show on failure, the field it's about if any. */

@@ -23,7 +23,9 @@ vi.mock("next/headers", () => ({
   }),
   headers: async () => new Headers(),
 }));
-vi.mock("next/cache", () => ({ updateTag: () => {}, revalidateTag: () => {} }));
+// Cache tags an agent's change expired (it can only use revalidateTag).
+const revalidated = vi.hoisted(() => [] as string[]);
+vi.mock("next/cache", () => ({ updateTag: () => {}, revalidateTag: (tag: string) => void revalidated.push(tag) }));
 vi.mock("../session", async (real) => ({ ...(await real<typeof import("../session")>()), currentUser: async () => request.user }));
 
 type ToolResult = { content: { type: string; text: string }[]; isError?: boolean };
@@ -127,7 +129,7 @@ describe.runIf(!!url)("the MCP server (database)", () => {
     const { client, data } = await connect(await key(A, "read"));
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name)).toEqual(
-      expect.arrayContaining(["get_board", "list_items", "get_item", "list_requests", "get_request", "list_posts", "search", "create_item", "move_item", "accept_request", "decline_request", "publish_post"]),
+      expect.arrayContaining(["get_board", "list_items", "get_item", "list_requests", "get_request", "list_posts", "search", "create_item", "move_item", "accept_request", "decline_request", "delete_request", "publish_post"]),
     );
     const b = await data("get_board");
     expect(b.board.name).toBe("Harbor");
@@ -161,6 +163,7 @@ describe.runIf(!!url)("the MCP server (database)", () => {
     await refused("merge_request", { id: A.req2.id, into: B.req.id });
     await refused("merge_request", { id: B.req2.id, into: B.req.id });
     await refused("decline_request", { id: B.req.id, reason: "No" });
+    await refused("delete_request", { id: B.req.id });
     await refused("reply_to_request", { id: B.req.id, reply: "Hi" });
     await refused("mark_under_review", { id: B.req.id });
     await refused("update_post", { id: B.post.id, title: "Taken over" });
@@ -198,6 +201,7 @@ describe.runIf(!!url)("the MCP server (database)", () => {
       ["move_item", { id: A.item.id, status: "done" }],
       ["archive_item", { id: A.item.id }],
       ["decline_request", { id: A.req.id, reason: "No" }],
+      ["delete_request", { id: A.req.id }],
       ["reply_to_request", { id: A.req.id, reply: "Hi" }],
       ["draft_post", { title: "Nope" }],
       ["publish_post", { id: A.post.id }],
@@ -208,6 +212,7 @@ describe.runIf(!!url)("the MCP server (database)", () => {
     }
     expect(await db.query.items.findFirst({ where: (t, { eq }) => eq(t.id, A.item.id) })).toEqual(before);
     expect(await db.query.items.findMany({ where: (t, { eq }) => eq(t.title, "From a read key") })).toEqual([]);
+    expect(await db.query.requests.findFirst({ where: (t, { eq }) => eq(t.id, A.req.id) })).toBeDefined();
     expect((await data("get_item", { id: A.item.id })).title).toBe(before!.title);
     await client.close();
   });
@@ -343,6 +348,31 @@ describe.runIf(!!url)("the MCP server (database)", () => {
     const p = await data("publish_post", { id: d.post.id });
     expect(p.post).toMatchObject({ status: "published" });
     expect(p.post.url).toContain(`#entry-${d.post.id}`);
+    await client.close();
+  });
+
+  it("deletes a request through the admin's own delete: gone with its votes, the page expired at once, the history under the key's name", async () => {
+    const [r] = await db.insert(schema.requests).values({ boardId: A.board.id, title: "test 1", status: "new" }).returning();
+    const [v] = await db.insert(schema.visitors).values({ boardId: A.board.id, email: `${unique()}@example.com`, verifiedAt: new Date() }).returning();
+    await db.insert(schema.votes).values({ boardId: A.board.id, visitorId: v.id, requestId: r.id, confirmed: true });
+    revalidated.length = 0;
+
+    const { client, call, data } = await connect(await key(A, "write", "Claude"));
+    const deleted = await data("delete_request", { id: r.id });
+    expect(deleted).toEqual({ deleted: true, request: { id: r.id, title: "test 1" }, votes: 1, mergedRequestsDeleted: 0 });
+    expect(await db.query.requests.findFirst({ where: (t, { eq }) => eq(t.id, r.id) })).toBeUndefined();
+    expect(await db.select().from(schema.votes).where(D.eq(schema.votes.requestId, r.id))).toEqual([]);
+    expect(revalidated).toContain(`board:${A.board.id}`);
+
+    const [line] = await db
+      .select()
+      .from(schema.activity)
+      .where(D.and(D.eq(schema.activity.boardId, A.board.id), D.eq(schema.activity.kind, "request.deleted")));
+    expect(line).toMatchObject({ actorId: null, requestId: null, data: expect.objectContaining({ id: r.id, votes: 1, agent: expect.stringMatching(/^Claude/) }) });
+    expect(line.apiKeyId).not.toBeNull();
+
+    const again = await call("delete_request", { id: r.id });
+    expect(again).toMatchObject({ isError: true, content: [{ text: expect.stringMatching(/That request is gone/) }] });
     await client.close();
   });
 });

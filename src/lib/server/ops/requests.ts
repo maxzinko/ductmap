@@ -1,10 +1,11 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { AdminError, logActivity, refreshFor, signer, type ActionResult, type Actor } from "../admin";
 import { notifyAccepted, notifyDeclined, notifyMerged, notifyReply, notifyReview } from "../notify";
+import { cancelAbout } from "../outbox";
 
 /**
  * Triage decisions shared by the admin's server actions (src/app/admin/requests/actions.ts) and the agents' MCP
@@ -18,6 +19,8 @@ import { notifyAccepted, notifyDeclined, notifyMerged, notifyReply, notifyReview
  * them too: accept with "Also email them today" (its voters: "It's on the roadmap"), Under review (voters and
  * author), decline (the author, with the reason), merge (the duplicate's author and the voters who moved over) and
  * a new reply (voters and author). Who gets what is decided in src/lib/server/notify.ts.
+ *
+ * Delete is the one change without an Undo: the request goes for good, and nobody is told.
  */
 
 const { requests, items, statuses, votes } = schema;
@@ -354,4 +357,79 @@ export async function editRequest(actor: Actor, input: EditRequestInput): Promis
       data: { replied: newReply, notify: newReply },
     };
   }, tell);
+}
+
+/* ---------------- delete ---------------- */
+
+/**
+ * Deletes a request for good, whatever its status: a test post, spam, something that shouldn't stay up. Declining
+ * isn't that (a declined request stays public as "Not for now"). Its votes and history go with it (their foreign
+ * keys cascade), unsent emails about it are cancelled, and nobody is emailed. A roadmap item it was accepted onto
+ * stays, with the votes copied there, and so do the "It's on the roadmap" emails about that item.
+ *
+ * Requests merged into it are hidden duplicates whose votes moved here. If it was merged into another request
+ * itself, they now point there (where those votes went too); otherwise they go with it, down the chain.
+ *
+ * There's no Undo: its history goes with it, so the board's history keeps one line (no request), written in the same
+ * transaction, saying who deleted which request and how many votes went. Not the title: deleting is often about
+ * taking the words down.
+ */
+export async function deleteRequest(actor: Actor, input: { id: string }): Promise<ActionResult<{ title: string; votes: number; duplicates: number }>> {
+  const boardId = actor.board.id;
+  const { id } = z.object({ id: Id }).parse(input);
+  const gone = await db.transaction(async (tx) => {
+    // Locked first: a decision in flight on it finishes before it goes, and emails about it queue only while its row
+    // can be locked (enqueueAboutRequests in notify.ts), so none slip in after the cancel below.
+    const r = await load(tx, boardId, id);
+    const [{ n }] = await tx
+      .select({ n: count() })
+      .from(votes)
+      .where(and(eq(votes.boardId, boardId), eq(votes.requestId, r.id), eq(votes.confirmed, true)));
+
+    const [into] =
+      r.status === "merged" && r.mergedIntoId
+        ? await tx
+            .select({ id: requests.id })
+            .from(requests)
+            .where(and(eq(requests.id, r.mergedIntoId), eq(requests.boardId, boardId)))
+            .for("key share")
+        : [];
+    let duplicates: string[] = [];
+    let repointed = 0;
+    if (into) {
+      const moved = await tx
+        .update(requests)
+        .set({ mergedIntoId: into.id })
+        .where(and(eq(requests.boardId, boardId), eq(requests.mergedIntoId, r.id)))
+        .returning({ id: requests.id });
+      repointed = moved.length;
+    } else {
+      // Everything merged into it, and into those, and so on.
+      const chain = await tx.execute<{ id: string }>(sql`
+        with recursive chain(id) as (
+          select id from ${requests} where board_id = ${boardId} and merged_into_id = ${r.id}
+          union
+          select q.id from ${requests} q join chain c on q.merged_into_id = c.id where q.board_id = ${boardId}
+        )
+        select id from chain where id <> ${r.id}`);
+      duplicates = [...chain].map((x) => x.id);
+      await inChunks(duplicates, (part) => tx.delete(requests).where(and(eq(requests.boardId, boardId), inArray(requests.id, part))));
+    }
+    await tx.delete(requests).where(and(eq(requests.id, r.id), eq(requests.boardId, boardId)));
+    const stopped = await cancelAbout(
+      boardId,
+      [r.id, ...duplicates].map((x) => `request:${x}`),
+      { keep: "item:", tx },
+    );
+    await logActivity(
+      actor,
+      null,
+      "request.deleted",
+      { id: r.id, status: r.status, votes: n, stopped, duplicates: duplicates.length, ...(into ? { repointed, into: into.id } : {}) },
+      tx,
+    );
+    return { title: r.title, votes: n, duplicates: duplicates.length };
+  });
+  refreshFor(actor);
+  return { ok: true, ...gone };
 }
