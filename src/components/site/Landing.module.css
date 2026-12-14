@@ -151,46 +151,17 @@
   font-size: 16px;
   color: var(--on-s-v);
 }
-.live {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font: 500 13px/18px var(--f);
-  color: var(--on-s-v);
-  white-space: nowrap;
-}
-a.shotBar {
+a.url {
   color: inherit;
   text-decoration: none;
-  border-radius: var(--r-xl) var(--r-xl) 0 0;
 }
-a.shotBar:hover .url,
-a.shotBar:hover .live {
+a.url:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-a.shotBar:focus-visible {
+a.url:focus-visible {
   outline: 3px solid var(--pri);
   outline-offset: 2px;
-}
-.live i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #2e9b5a;
-  animation: live 2.4s var(--ease) infinite;
-}
-:root[data-theme="dark"] .live i {
-  background: #82b97a;
-}
-@keyframes live {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(46 155 90 / 0.5);
-  }
-  60% {
-    box-shadow: 0 0 0 6px transparent;
-  }
 }
 .shotVp {
   height: 560px;
@@ -1015,9 +986,6 @@ a.shotBar:focus-visible {
     font-size: 13px;
     height: 32px;
   }
-  .live {
-    display: none;
-  }
   .feats {
     gap: 56px;
   }
@@ -1076,8 +1044,7 @@ a.shotBar:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .caret,
-  .live i {
+  .caret {
     animation: none;
   }
 }

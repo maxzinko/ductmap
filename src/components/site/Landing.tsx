@@ -101,17 +101,12 @@ function Hero() {
         </div>
         <div className={l.heroVis}>
           <div className={l.shot}>
-            {/* The whole bar is one link: the address, and the label beside it (which phones hide). */}
-            <a className={l.shotBar} href={url} aria-label={`Our own roadmap, ${host ?? new URL(url).host}`}>
-              <span className={l.url}>
+            <div className={l.shotBar}>
+              <a className={l.url} href={url} aria-label={`Ductmap's public page, ${host ?? new URL(url).host}`}>
                 <Icon name="lock" />
                 {host ?? new URL(url).host}
-              </span>
-              <span className={l.live}>
-                <i aria-hidden="true" />
-                Our own roadmap · open it
-              </span>
-            </a>
+              </a>
+            </div>
             <Suspense fallback={<OwnBoardViewports brand={OWN_BOARD_LOADING} />}>
               <OwnBoard />
             </Suspense>
@@ -123,13 +118,14 @@ function Hero() {
 }
 
 /*
- * The hero's page is Ductmap's own roadmap, live: the real items, refreshed whenever the board changes
+ * The hero's page is Ductmap's own board, live: its roadmap, requests and changelog, refreshed whenever it changes
  * (homeBoardPreview). Placeholder cards while it loads, or when there's no such board (a fresh deployment).
  */
 const OWN_BOARD_LOADING: PreviewBrand = {
   name: "Ductmap",
   tagline: "",
   logoUrl: null,
+  // The roadmap only: empty requests or changelog tabs would claim our board has none.
   sections: { roadmap: true, requests: false, changelog: false },
   items: "skeleton",
   demo: true,
@@ -143,10 +139,10 @@ function OwnBoardViewports({ brand }: { brand: PreviewBrand }) {
   return (
     <>
       <div className={`${l.shotVp} ${l.deskVp}`}>
-        <PreviewViewport brand={brand} dev="desk" label="Ductmap's public roadmap" still />
+        <PreviewViewport brand={brand} dev="desk" label="Ductmap's public page" still />
       </div>
       <div className={`${l.shotVp} ${l.phoneVp}`}>
-        <PreviewViewport brand={brand} dev="phone" label="Ductmap's public roadmap on a phone" still />
+        <PreviewViewport brand={brand} dev="phone" label="Ductmap's public page on a phone" still />
       </div>
     </>
   );

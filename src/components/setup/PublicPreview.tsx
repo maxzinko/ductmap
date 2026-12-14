@@ -32,6 +32,10 @@ export type PreviewBrand = {
    * for placeholder cards before there are any.
    */
   items?: PreviewItem[] | "skeleton";
+  /** The requests view's list: the generic samples when left out (the home page passes its board's own). */
+  requests?: PreviewRequest[];
+  /** The changelog's posts, newest first: the generic samples when left out. */
+  posts?: PreviewPost[];
   /** New requests wait for approval (the requests view says so). */
   approve?: boolean;
   /**
@@ -42,6 +46,10 @@ export type PreviewBrand = {
 };
 
 export type PreviewItem = { title: string; type: "feature" | "bug"; kind: StatusKind; votes: number; sample: boolean };
+
+export type PreviewRequest = { title: string; body: string; votes: number; status: RequestStatus; who: string; when: string; comments?: number };
+
+export type PreviewPost = { date: string; short: string; title: string; tags: string[]; body: string };
 
 export type PreviewStatus = { kind: StatusKind; label: string; description: string; color: Tone; hidden?: boolean };
 
@@ -78,17 +86,17 @@ const REQ: Record<RequestStatus, [label: string, tone: Tone, say: string]> = {
   accepted: ["Accepted", "green", "It’s on the roadmap."],
   declined: ["Not for now", "gray", "Not a fit today, with a reason."],
 };
-const REQS: [title: string, body: string, votes: number, status: RequestStatus, who: string, when: string, comments: number][] = [
-  ["Dark mode for the dashboard", "The white screen is harsh when we work late.", 24, "review", "Sam O.", "3 days ago", 6],
-  ["Export reports to CSV", "Our finance team lives in spreadsheets.", 17, "open", "Priya K.", "last week", 3],
-  ["Slack notifications", "Tell us in Slack when something we follow ships.", 11, "accepted", "Leon M.", "2 weeks ago", 2],
+const REQS: PreviewRequest[] = [
+  { title: "Dark mode for the dashboard", body: "The white screen is harsh when we work late.", votes: 24, status: "review", who: "Sam O.", when: "3 days ago", comments: 6 },
+  { title: "Export reports to CSV", body: "Our finance team lives in spreadsheets.", votes: 17, status: "open", who: "Priya K.", when: "last week", comments: 3 },
+  { title: "Slack notifications", body: "Tell us in Slack when something we follow ships.", votes: 11, status: "accepted", who: "Leon M.", when: "2 weeks ago", comments: 2 },
 ];
 const TAG: Record<string, [string, Tone]> = { new: ["New", "green"], improved: ["Improved", "blue"], fixed: ["Fixed", "orange"] };
 const REL_TONES: Tone[] = ["blue", "orange", "pink", "cyan", "violet", "green"];
-const POSTS: [date: string, short: string, title: string, tags: string[], body: string][] = [
-  ["30 October 2026", "30 Oct", "Dark mode, everywhere", ["new", "improved"], "Switch themes from the menu. It follows your system setting by default, and your choice is remembered."],
-  ["12 October 2026", "12 Oct", "Faster search, fewer surprises", ["improved", "fixed"], "Results now appear as you type. Fixed a crash when pasting very long text."],
-  ["24 September 2026", "24 Sep", "Export to CSV", ["new"], "Export any list to CSV, with the columns you see."],
+const POSTS: PreviewPost[] = [
+  { date: "30 October 2026", short: "30 Oct", title: "Dark mode, everywhere", tags: ["new", "improved"], body: "Switch themes from the menu. It follows your system setting by default, and your choice is remembered." },
+  { date: "12 October 2026", short: "12 Oct", title: "Faster search, fewer surprises", tags: ["improved", "fixed"], body: "Results now appear as you type. Fixed a crash when pasting very long text." },
+  { date: "24 September 2026", short: "24 Sep", title: "Export to CSV", tags: ["new"], body: "Export any list to CSV, with the columns you see." },
 ];
 const ITEMS: PreviewItem[] = SAMPLES.map(([title, type, kind, votes]) => ({ title, type, kind, votes, sample: true }));
 const TONES = DEFAULT_STATUSES.map((st) => st.color as Tone);
@@ -162,7 +170,8 @@ function Roadmap({ brand, dev }: { brand: PreviewBrand; dev: Dev }) {
       <div className={s.hero}>
         <div>
           {brand.name.trim() ? (
-            <p className={s.tag}>{tag || " "}</p>
+            // An empty line keeps the forms' preview from jumping while the tagline is typed; a demo has none to type.
+            (tag || !brand.demo) && <p className={s.tag}>{tag || " "}</p>
           ) : (
             <p className={s.heroDm}>
               <Icon name="edit" />
@@ -259,7 +268,7 @@ function Roadmap({ brand, dev }: { brand: PreviewBrand; dev: Dev }) {
   );
 }
 
-function Requests({ approve, demo }: { approve?: boolean; demo?: boolean }) {
+function Requests({ list = REQS, approve, showVotes = true, demo }: { list?: PreviewRequest[]; approve?: boolean; showVotes?: boolean; demo?: boolean }) {
   return (
     <>
       <div className={s.reqHero} data-tone="violet">
@@ -288,45 +297,53 @@ function Requests({ approve, demo }: { approve?: boolean; demo?: boolean }) {
           <Hd level={2} demo={demo} className={s.listH}>
             Top requests
           </Hd>
-          <ul className={s.reqs}>
-            {REQS.map((r) => {
-              const q = REQ[r[3]];
-              return (
-                <li key={r[0]} className={s.req}>
-                  <span className={s.vcell} data-tone={q[1]}>
-                    <Icon name="shift" />
-                    <b>{r[2]}</b>
-                  </span>
-                  <div className={s.reqM}>
-                    <div className={s.reqTop}>
-                      <span className={s.schip} data-tone={q[1]}>
-                        <RequestGlyph status={r[3]} />
-                        <span>{q[0]}</span>
-                      </span>
-                      {!demo && (
-                        <span className={s.sample} data-tone="gray">
-                          Sample
+          {!list.length ? (
+            <p className={`${s.empty} ${s.emptyPage}`}>No requests yet</p>
+          ) : (
+            <ul className={s.reqs}>
+              {list.map((r, k) => {
+                const q = REQ[r.status];
+                return (
+                  <li key={`${r.title}-${k}`} className={s.req}>
+                    <span className={s.vcell} data-tone={q[1]}>
+                      <Icon name="shift" />
+                      {showVotes && <b>{r.votes}</b>}
+                    </span>
+                    <div className={s.reqM}>
+                      <div className={s.reqTop}>
+                        <span className={s.schip} data-tone={q[1]}>
+                          <RequestGlyph status={r.status} />
+                          <span>{q[0]}</span>
                         </span>
-                      )}
+                        {!demo && (
+                          <span className={s.sample} data-tone="gray">
+                            Sample
+                          </span>
+                        )}
+                      </div>
+                      <Hd level={3} demo={demo}>
+                        {r.title}
+                      </Hd>
+                      {r.body && <p>{r.body}</p>}
+                      <div className={s.reqMeta}>
+                        <span>{r.who}</span>
+                        <span>·</span>
+                        <span>{r.when}</span>
+                        {r.comments !== undefined && (
+                          <>
+                            <span>·</span>
+                            <span>
+                              <Icon name="chat_bubble" /> {r.comments}
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <Hd level={3} demo={demo}>
-                      {r[0]}
-                    </Hd>
-                    <p>{r[1]}</p>
-                    <div className={s.reqMeta}>
-                      <span>{r[4]}</span>
-                      <span>·</span>
-                      <span>{r[5]}</span>
-                      <span>·</span>
-                      <span>
-                        <Icon name="chat_bubble" /> {r[6]}
-                      </span>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
         <aside className={s.rail}>
           <div className={s.railCard}>
@@ -353,7 +370,7 @@ function Requests({ approve, demo }: { approve?: boolean; demo?: boolean }) {
   );
 }
 
-function Changelog({ name, demo }: { name: string; demo?: boolean }) {
+function Changelog({ name, list = POSTS, demo }: { name: string; list?: PreviewPost[]; demo?: boolean }) {
   return (
     <>
       <div className={s.clHead}>
@@ -364,8 +381,9 @@ function Changelog({ name, demo }: { name: string; demo?: boolean }) {
       </div>
       <div className={s.grid}>
         <div className={s.rels}>
-          {POSTS.slice(0, 2).map((p, k) => (
-            <article key={p[2]} className={s.rel} data-tone={REL_TONES[k]}>
+          {!list.length && <p className={`${s.empty} ${s.emptyPage}`}>Nothing here yet</p>}
+          {list.slice(0, 2).map((p, k) => (
+            <article key={`${p.title}-${k}`} className={s.rel} data-tone={REL_TONES[k]}>
               <div className={s.relHero}>
                 <div className={s.relTxt}>
                   <div className={s.relMeta}>
@@ -375,27 +393,33 @@ function Changelog({ name, demo }: { name: string; demo?: boolean }) {
                         Sample
                       </span>
                     )}
-                    <span>{p[0]}</span>
+                    <span>{p.date}</span>
                   </div>
                   <Hd level={2} demo={demo}>
-                    {p[2]}
+                    {p.title}
                   </Hd>
-                  <div className={s.relTags}>
-                    {p[3].map((t) => (
-                      <span key={t} className={s.relTag}>
-                        <i data-tone={TAG[t][1]} />
-                        {TAG[t][0]}
-                      </span>
-                    ))}
-                  </div>
+                  {p.tags.some((t) => Object.hasOwn(TAG, t)) && (
+                    <div className={s.relTags}>
+                      {[...new Set(p.tags)]
+                        .filter((t) => Object.hasOwn(TAG, t))
+                        .map((t) => (
+                          <span key={t} className={s.relTag}>
+                            <i data-tone={TAG[t][1]} />
+                            {TAG[t][0]}
+                          </span>
+                        ))}
+                    </div>
+                  )}
                 </div>
                 <div className={s.relArt}>
                   <ShapeArt variant={k} />
                 </div>
               </div>
-              <div className={s.relBody}>
-                <p>{p[4]}</p>
-              </div>
+              {p.body && (
+                <div className={s.relBody}>
+                  <p>{p.body}</p>
+                </div>
+              )}
             </article>
           ))}
           {!demo && (
@@ -419,20 +443,22 @@ function Changelog({ name, demo }: { name: string; demo?: boolean }) {
               Subscribe
             </span>
           </div>
-          <div className={s.railCard}>
-            <Hd level={2} demo={demo}>
-              Releases
-            </Hd>
-            <ul className={s.jump}>
-              {POSTS.map((p, k) => (
-                <li key={p[2]}>
-                  <i data-tone={REL_TONES[k]} />
-                  <span>{p[2]}</span>
-                  <time>{p[1]}</time>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {list.length > 0 && (
+            <div className={s.railCard}>
+              <Hd level={2} demo={demo}>
+                Releases
+              </Hd>
+              <ul className={s.jump}>
+                {list.slice(0, 5).map((p, k) => (
+                  <li key={`${p.title}-${k}`}>
+                    <i data-tone={REL_TONES[k % REL_TONES.length]} />
+                    <span>{p.title}</span>
+                    <time>{p.short}</time>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </aside>
       </div>
     </>
@@ -519,8 +545,8 @@ export function PreviewViewport({
         <Main className={s.main} aria-hidden="true">
           <div key={tab} className={`${s.view} ${entered ? s.enter : ""}`}>
             {tab === "roadmap" && <Roadmap brand={brand} dev={dev} />}
-            {tab === "requests" && <Requests approve={brand.approve} demo={brand.demo} />}
-            {tab === "changelog" && <Changelog name={brand.name.trim()} demo={brand.demo} />}
+            {tab === "requests" && <Requests list={brand.requests} approve={brand.approve} showVotes={brand.showVotes} demo={brand.demo} />}
+            {tab === "changelog" && <Changelog name={brand.name.trim()} list={brand.posts} demo={brand.demo} />}
           </div>
         </Main>
       </div>

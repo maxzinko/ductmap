@@ -546,6 +546,11 @@
   font-weight: 500;
   color: var(--sub);
 }
+/* outside a status column (the requests and changelog views) there's no tone to borrow */
+.emptyPage {
+  --ink: var(--on-s);
+  --sub: var(--on-s-v);
+}
 .sk {
   gap: 10px;
   padding: 16px;
