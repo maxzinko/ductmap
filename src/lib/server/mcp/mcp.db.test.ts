@@ -377,6 +377,20 @@ describe.runIf(!!url)("the MCP server (database)", () => {
     expect(again).toMatchObject({ isError: true, content: [{ text: expect.stringMatching(/That request is gone/) }] });
     await client.close();
   });
+  it("expires the page before the handler returns: Next drops revalidateTag calls made while the answer streams", async () => {
+    const C = await board("Beacon", await user("Ana"));
+    const token = await key(C, "write");
+    revalidated.length = 0;
+    const res = await send("http://localhost/api/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "update_settings", arguments: { tagline: "Ships every week" } } }),
+    });
+    // Checked before the body is read: by then the route has returned and Next has applied what was queued.
+    expect(revalidated).toContain(`board:${C.board.id}`);
+    expect(await res.text()).toContain("Ships every week");
+  });
+
   describe("board settings", () => {
     const boardRow = (id: string) => db.query.boards.findFirst({ where: (t, { eq }) => eq(t.id, id) }).then((b) => b!);
     const settingsLines = (boardId: string) =>
