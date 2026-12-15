@@ -89,8 +89,17 @@
 .line > :last-child {
   flex: none;
 }
-.line > .grow {
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.nameField {
   flex: 1;
+  min-width: 0;
+}
+.nameRow > :last-child {
+  flex: none;
 }
 .r .seg {
   margin-top: 14px;
@@ -99,6 +108,7 @@
   background: var(--s-high);
 }
 .hint {
+  display: block;
   margin-top: 10px;
   font-size: 13px;
   line-height: 18px;

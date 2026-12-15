@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { ShapeName } from "@/lib/shapes";
 import type { Tone } from "@/lib/view";
 import { publicName } from "@/lib/format";
@@ -240,6 +240,7 @@ function NameRow({ token, initial }: { token: string; initial: string | null }) 
   const [saved, setSaved] = useState(initial ?? "");
   const [value, setValue] = useState(initial ?? "");
   const [busy, setBusy] = useState(false);
+  const hintId = useId();
   const shown = publicName(value);
   const dirty = value.trim() !== saved;
 
@@ -258,20 +259,30 @@ function NameRow({ token, initial }: { token: string; initial: string | null }) 
   return (
     <div className={styles.r}>
       <form
-        className={styles.line}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
       >
-        <div className={styles.grow}>
-          <TextField label="Your name" maxLength={60} autoComplete="name" value={value} onChange={(e) => setValue(e.target.value)} />
-          <small className={styles.hint}>{shown ? `Your requests show “${shown}”: first name and initial.` : "Your requests show “Someone”."}</small>
+        {/* The button sits beside the field, centred on it; the hint runs underneath both. */}
+        <div className={styles.nameRow}>
+          <TextField
+            className={styles.nameField}
+            label="Your name"
+            maxLength={60}
+            autoComplete="name"
+            aria-describedby={hintId}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+          <Button type="submit" disabled={!dirty || busy}>
+            Save
+          </Button>
         </div>
-        <Button type="submit" disabled={!dirty || busy}>
-          Save
-        </Button>
+        <small id={hintId} className={styles.hint}>
+          {shown ? `Your requests show “${shown}”: first name and initial.` : "Your requests show “Someone”."}
+        </small>
       </form>
     </div>
   );
