@@ -5,6 +5,7 @@ import type { DeclineTemplate } from "@/db/schema";
 import { Avatar, AvatarStack } from "../Avatar";
 import { buttonClass } from "../../ui/Button";
 import { Icon, type IconName } from "../../ui/Icon";
+import { LocalDate } from "../../ui/LocalDate";
 import { Deco } from "../../ui/Shapes";
 import { StatusGlyph } from "../../ui/StatusGlyph";
 import { BugChip, DupChip, plural, StatusPill } from "./bits";
@@ -112,7 +113,9 @@ export function Pane({
               <Avatar name={r.author} />
               <span>
                 {r.author}
-                <small title={r.created.long}>Posted {r.created.ago}</small>
+                <small title={r.created.long}>
+                  Posted <LocalDate date={r.created} show="ago" />
+                </small>
               </span>
             </span>
             <span className={`${s.votes} ${r.voters.length ? "" : s.noStack}`}>

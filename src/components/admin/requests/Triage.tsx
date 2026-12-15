@@ -11,6 +11,7 @@ import { Badge } from "../../ui/Badge";
 import { buttonClass } from "../../ui/Button";
 import { useConfirm } from "../../ui/ConfirmDialog";
 import { Icon } from "../../ui/Icon";
+import { LocalDate } from "../../ui/LocalDate";
 import { PieceLayers, segmentedStyles as seg } from "../../ui/Segmented";
 import { Deco } from "../../ui/Shapes";
 import { useSnackbar } from "../../ui/Snackbar";
@@ -486,7 +487,9 @@ export function Triage({ data, open }: { data: TriageData; /** A request to show
                           <Avatar name={r.author} size={24} />
                           <span>{r.author}</span>
                           <span aria-hidden="true">·</span>
-                          <span title={r.created.long}>{r.created.ago}</span>
+                          <span title={r.created.long}>
+                            <LocalDate date={r.created} show="ago" />
+                          </span>
                         </div>
                       </div>
                     </li>

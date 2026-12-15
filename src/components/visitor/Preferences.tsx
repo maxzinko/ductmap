@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ShapeName } from "@/lib/shapes";
 import type { Tone } from "@/lib/view";
-import { deleteMyData, unsubscribeFromAll, updatePreferences } from "@/lib/visitor-actions";
+import { publicName } from "@/lib/format";
+import { deleteMyData, unsubscribeFromAll, updateName, updatePreferences } from "@/lib/visitor-actions";
 import { Button, buttonClass } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Icon, type IconName } from "../ui/Icon";
@@ -12,6 +13,7 @@ import { Segmented } from "../ui/Segmented";
 import { Deco, ShapeIcon } from "../ui/Shapes";
 import { useSnackbar } from "../ui/Snackbar";
 import { Switch } from "../ui/Switch";
+import { TextField } from "../ui/TextField";
 import styles from "./Pages.module.css";
 
 type Changelog = "every" | "weekly" | "never";
@@ -27,6 +29,7 @@ const FAILED = { ok: false as const, error: "Couldn’t reach the server. Check 
 export function Preferences({
   token,
   email,
+  name,
   boardName,
   host,
   initial,
@@ -34,6 +37,7 @@ export function Preferences({
 }: {
   token: string;
   email: string;
+  name: string | null;
   boardName: string;
   host: string;
   initial: Prefs;
@@ -150,6 +154,7 @@ export function Preferences({
           <h2 id="g2">What we have</h2>
         </div>
         <div className={styles.rows}>
+          <NameRow token={token} initial={name} />
           <Have tone="violet" icon="shift" title="Your votes" list={data.votes} none="No votes yet." />
           <Have
             tone="amber"
@@ -225,6 +230,49 @@ export function Preferences({
           setDeleted(true);
         }}
       />
+    </div>
+  );
+}
+
+/** Their name, as their requests show it ("Maksym Z."): set, changed or cleared here. */
+function NameRow({ token, initial }: { token: string; initial: string | null }) {
+  const snack = useSnackbar();
+  const [saved, setSaved] = useState(initial ?? "");
+  const [value, setValue] = useState(initial ?? "");
+  const [busy, setBusy] = useState(false);
+  const shown = publicName(value);
+  const dirty = value.trim() !== saved;
+
+  async function save() {
+    if (!dirty || busy) return;
+    setBusy(true);
+    const r = await updateName(token, value).catch(() => FAILED);
+    setBusy(false);
+    if (!r.ok) return snack.show({ message: r.error });
+    const next = "name" in r ? (r.name ?? "") : "";
+    setSaved(next);
+    setValue(next);
+    snack.show({ message: `Saved. Your requests show “${publicName(next) ?? "Someone"}”.` });
+  }
+
+  return (
+    <div className={styles.r}>
+      <form
+        className={styles.line}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <div className={styles.grow}>
+          <TextField label="Your name" maxLength={60} autoComplete="name" value={value} onChange={(e) => setValue(e.target.value)} />
+          <small className={styles.hint}>{shown ? `Your requests show “${shown}”: first name and initial.` : "Your requests show “Someone”."}</small>
+        </div>
+        <Button type="submit" disabled={!dirty || busy}>
+          Save
+        </Button>
+      </form>
     </div>
   );
 }

@@ -13,7 +13,8 @@ export type Section = "roadmap" | "requests" | "changelog";
 
 export type StatusView = { id: string; kind: StatusKind; label: string; description: string; tone: Tone };
 
-export type DateView = { iso: string; short: string; long: string; ago: string };
+/** A date as the page writes it. `at` is the moment, for dates that are one (see useLocalDate); a plain day has none. */
+export type DateView = { iso: string; short: string; long: string; ago: string; at?: string };
 
 export type ItemView = {
   id: string;

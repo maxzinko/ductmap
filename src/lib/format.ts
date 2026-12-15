@@ -1,6 +1,7 @@
 /**
- * Date and target formatting for the public page. Everything is computed on the server from ISO day strings
- * ("2026-11-04"), in English and in UTC, so the server and the browser always render the same text.
+ * Date and target formatting for the public page, in English, from ISO day strings ("2026-11-04"). The server writes
+ * them in UTC; a date that's a moment (when a request was posted) carries that moment too, and the browser writes it
+ * again in the reader's own time zone once the page is up (useLocalDate), so "today" is their today.
  */
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -8,6 +9,47 @@ const MONL = ["January", "February", "March", "April", "May", "June", "July", "A
 
 /** A Date as an ISO day in UTC: 2026-11-04. */
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+/** A Date as an ISO day where this code runs: in the browser, the reader's own time zone. */
+export const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** "today" → "Today", for a value that stands on its own (a fact's value, not mid-sentence). */
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Invisible and control characters, except the joiners (ZWJ, ZWNJ) some scripts write names with. */
+const INVISIBLE = /(?![\u200C\u200D])\p{C}/gu;
+const HAS_INVISIBLE = new RegExp(INVISIBLE.source, "u");
+
+/**
+ * Why a name can't go on a public page: a link, an address, invisible or control characters, or no letter at all.
+ * Null when it's fine, and for no name (clearing it is fine).
+ */
+export function nameProblem(name: string): string | null {
+  if (!name.trim()) return null;
+  const bad = HAS_INVISIBLE.test(name) || /[/:@<>\\]|www\.|[\p{L}\p{N}]\.\p{L}{2,}/iu.test(name.replace(/[\u200C\u200D]/g, "")) || !/\p{L}/u.test(name);
+  return bad ? "Just your name, please: no links or addresses." : null;
+}
+
+/**
+ * How a visitor's name shows on the public page: the first name and the last name's initial ("Maksym Zinko" →
+ * "Maksym Z."), so a full name is never public. Null when there's no name to show. The first name is cut at 24
+ * characters, so a name can't carry a sentence or a link onto the page.
+ */
+export function publicName(name: string | null | undefined): string | null {
+  // Whitespace (a tab or a newline too) separates words before anything invisible is dropped.
+  let clean = (name ?? "").replace(/\s+/g, " ").replace(INVISIBLE, "").trim();
+  // "Zinko, Maksym": a one-word family name first. Otherwise what follows a comma is a suffix ("Maksym Zinko, PhD").
+  const comma = clean.match(/^([^,\s]+),\s*([^,]+)/);
+  if (comma) clean = `${comma[2]} ${comma[1]}`;
+  else clean = clean.split(",")[0];
+  const words = clean.split(/\s+/).filter(Boolean);
+  if (!words.length || !/\p{L}/u.test(clean)) return null;
+  const first = [...words[0]].slice(0, 24).join("");
+  const initial = words.length > 1 ? (/\p{L}/u.exec(words[words.length - 1])?.[0] ?? "") : "";
+  const [head = "", ...rest] = first;
+  const shown = head.toUpperCase() + rest.join("");
+  return initial ? `${shown} ${initial.toUpperCase()}.` : shown;
+}
 
 function parts(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);

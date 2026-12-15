@@ -637,7 +637,7 @@ export const signupDrafts = pgTable(
 /** What a visitor asked to do before their email was confirmed. It runs when they type the code or open the link. */
 export type VisitorAction =
   | { kind: "vote"; target: "item" | "request"; id: string }
-  | { kind: "post"; type: "feature" | "bug"; title: string; details: string }
+  | { kind: "post"; type: "feature" | "bug"; title: string; details: string; name?: string }
   | { kind: "subscribe" }
   | { kind: "signin" };
 

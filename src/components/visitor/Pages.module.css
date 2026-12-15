@@ -89,6 +89,9 @@
 .line > :last-child {
   flex: none;
 }
+.line > .grow {
+  flex: 1;
+}
 .r .seg {
   margin-top: 14px;
 }

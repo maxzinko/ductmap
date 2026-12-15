@@ -60,6 +60,8 @@ export const LIMITS = {
   subscribes: { max: 20, windowMs: HOUR },
   /** "Similar ideas" lookups while typing a request, per IP. */
   similar: { max: 120, windowMs: 10 * MINUTE },
+  /** Name changes from the email-preferences page, per IP (each one refreshes the board's pages). Everywhere. */
+  nameChanges: { max: 10, windowMs: HOUR },
 
   /* ---------- the team ---------- */
 

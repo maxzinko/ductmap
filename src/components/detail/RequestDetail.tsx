@@ -1,11 +1,13 @@
 "use client";
 
+import { cap } from "@/lib/format";
 import { REQUEST_SHAPE } from "@/lib/shapes";
 import { Avatar } from "../admin/Avatar";
 import { REQUEST_STATUS } from "@/lib/view";
 import { iconButtonClass } from "../ui/Button";
 import { RequestChip } from "../ui/Chips";
 import { Icon } from "../ui/Icon";
+import { useLocalDate } from "../ui/LocalDate";
 import { Deco } from "../ui/Shapes";
 import { StatusGlyph } from "../ui/StatusGlyph";
 import { Vote } from "../ui/Vote";
@@ -16,6 +18,7 @@ import styles from "./Detail.module.css";
 export function RequestDetail({ id, titleId, close }: { id: string; titleId: string; close: () => void }) {
   const { data, openItem } = useDetail();
   const r = data.requests[id];
+  const created = useLocalDate(r.created);
   const meta = REQUEST_STATUS[r.status];
   const item = r.status === "accepted" && r.itemId ? data.items[r.itemId] : null;
   const itemStatus = item ? data.statuses.find((s) => s.id === item.statusId) : null;
@@ -46,7 +49,7 @@ export function RequestDetail({ id, titleId, close }: { id: string; titleId: str
           </div>
           <div>
             <dt>Posted</dt>
-            <dd title={r.created.long}>{r.created.ago}</dd>
+            <dd title={created.long}>{cap(created.ago)}</dd>
           </div>
         </dl>
         {item && itemStatus && (

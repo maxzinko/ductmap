@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from "react";
-import { isoDay } from "@/lib/format";
+import { nameProblem, publicName } from "@/lib/format";
 import { postRequest, similar, type SimilarMatch } from "@/lib/visitor-actions";
 import { Button, iconButtonClass } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
@@ -17,7 +17,7 @@ import { AskFlow, Spinner } from "../visitor/AskFlow";
 import { useVisitor } from "../visitor/VisitorProvider";
 import styles from "./Submit.module.css";
 
-type Draft = { step: 1 | 2 | 3; type: "feature" | "bug"; title: string; details: string };
+type Draft = { step: 1 | 2 | 3; type: "feature" | "bug"; title: string; details: string; name: string };
 
 const SubmitContext = createContext<(prefill?: string) => void>(() => {});
 
@@ -44,7 +44,7 @@ export function SubmitProvider({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const suggest = useCallback((prefill?: string) => {
-    setDraft({ step: prefill ? 2 : 1, type: "feature", title: prefill ?? "", details: "" });
+    setDraft({ step: prefill ? 2 : 1, type: "feature", title: prefill ?? "", details: "", name: "" });
     setOpen(true);
   }, []);
   const close = useCallback(() => setOpen(false), []);
@@ -106,7 +106,7 @@ function SubmitBody({
 
   /** It's posted: show it in the list (the cached page catches up later), take the visitor there and say so. */
   function landed(id: string, pending: boolean, quiet = false) {
-    v.addPosted({ id, type: draft.type, title: draft.title.trim(), description: draft.details.trim(), created: isoDay(new Date()), pending });
+    v.addPosted({ id, type: draft.type, title: draft.title.trim(), description: draft.details.trim(), created: new Date().toISOString(), pending });
     close();
     if (pathname !== "/requests") router.push("/requests");
     flashWhenReady(`req-${id}`, { scroll: true, timeout: 5000 });
@@ -164,7 +164,7 @@ function SubmitBody({
       <>
         {closeBtn}
         <AskFlow
-          action={{ kind: "post", type: draft.type, title: draft.title.trim(), details: draft.details.trim() }}
+          action={{ kind: "post", type: draft.type, title: draft.title.trim(), details: draft.details.trim(), name: draft.name.trim() || undefined }}
           mode="dialog"
           start={{ step: "email", email: "" }}
           headingId={titleId}
@@ -172,7 +172,7 @@ function SubmitBody({
           onDone={(r) => {
             if (r.kind !== "post") return;
             setPosted({ id: r.requestId, pending: r.pending });
-            v.addPosted({ id: r.requestId, type: draft.type, title: draft.title.trim(), description: draft.details.trim(), created: isoDay(new Date()), pending: r.pending });
+            v.addPosted({ id: r.requestId, type: draft.type, title: draft.title.trim(), description: draft.details.trim(), created: new Date().toISOString(), pending: r.pending });
           }}
           onClose={() => (posted ? landed(posted.id, posted.pending, true) : close())}
         />
@@ -181,13 +181,19 @@ function SubmitBody({
   }
 
   const ready = draft.title.trim().length >= 4;
+  const shownAs = publicName(draft.name);
   async function post() {
     if (!ready || busy) return;
     setError("");
+    // Before the email step, which would otherwise be where a bad name is turned down.
+    // Only when the field shows: a visitor whose name loaded meanwhile keeps theirs.
+    const name = v.status.name ? undefined : draft.name.trim() || undefined;
+    const problem = name ? nameProblem(name) : null;
+    if (problem) return setError(problem);
     const s = v.status;
-    if (s.loaded && !s.email) return setDraft({ ...draft, step: 3 });
+    if (s.loaded && !s.email) return setDraft({ ...draft, name: name ?? "", step: 3 });
     setBusy(true);
-    const r = await postRequest({ type: draft.type, title: draft.title.trim(), details: draft.details.trim() }).catch(() => ({
+    const r = await postRequest({ type: draft.type, title: draft.title.trim(), details: draft.details.trim(), name }).catch(() => ({
       ok: false as const,
       error: "Couldn’t reach the server. Check your connection and try again.",
     }));
@@ -196,7 +202,7 @@ function SubmitBody({
       void v.refresh();
       return landed(r.requestId, r.pending);
     }
-    if (!r.ok && "needEmail" in r && r.needEmail) return setDraft({ ...draft, step: 3 });
+    if (!r.ok && "needEmail" in r && r.needEmail) return setDraft({ ...draft, name: name ?? "", step: 3 });
     if (!r.ok) setError(r.error);
   }
 
@@ -242,11 +248,27 @@ function SubmitBody({
             value={draft.details}
             onChange={(e) => setDraft({ ...draft, details: e.target.value })}
           />
+          {!v.status.name && (
+            <>
+              <TextField
+                label="Your name (optional)"
+                maxLength={60}
+                autoComplete="name"
+                placeholder="e.g. Maksym Zinko"
+                value={draft.name}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+              />
+              <div className={styles.sup}>
+                <span>{shownAs ? `Shows as “${shownAs}”: first name and initial.` : "Shows as your first name and initial. Leave it empty to post as “Someone”."}</span>
+              </div>
+            </>
+          )}
           {v.status.email && (
             <p className={styles.as}>
               <Icon name="mail" />
               <span>
-                Posting as <b>{v.status.email}</b>.{" "}
+                Posting as <b>{publicName(v.status.name) ?? v.status.email}</b>
+                {publicName(v.status.name) ? ` (${v.status.email})` : ""}.{" "}
                 <button type="button" className={styles.notYou} onClick={() => void v.forget()}>
                   Not you?
                 </button>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { longDate, relative, shortDate, target } from "./format";
+import { cap, localDay, longDate, nameProblem, publicName, relative, shortDate, target } from "./format";
 
 describe("format", () => {
   it("formats dates in English, independent of the server locale", () => {
@@ -24,5 +24,37 @@ describe("format", () => {
     expect(target("soon", null)).toEqual({ short: "Soon", mid: "Soon", long: "Soon" });
     expect(target("none", null)).toBeNull();
     expect(target("month", "garbage")).toBeNull();
+  });
+
+  it("shows a visitor's name as first name and initial, never in full", () => {
+    expect(publicName("Maksym Zinko")).toBe("Maksym Z.");
+    expect(publicName("  maksym   van  zinko ")).toBe("Maksym Z.");
+    expect(publicName("Maksym")).toBe("Maksym");
+    expect(publicName("Ana (Bea)")).toBe("Ana B.");
+    expect(publicName("Zoë Ångström")).toBe("Zoë Å.");
+    expect(publicName("Zinko, Maksym")).toBe("Maksym Z.");
+    expect(publicName("Maksym Zinko, PhD")).toBe("Maksym Z.");
+    expect(publicName("John Smith, Jr.")).toBe("John S.");
+    expect(publicName("Maksym\tZinko")).toBe("Maksym Z.");
+    expect(publicName("Maksym\nZinko")).toBe("Maksym Z.");
+    expect(publicName("\u200B")).toBeNull();
+    expect(publicName("...")).toBeNull();
+    expect(publicName("Abcdefghijklmnopqrstuvwxyz")).toBe("Abcdefghijklmnopqrstuvwx");
+    expect(publicName("Zinko, Maksym, PhD")).toBe("Maksym Z.");
+    expect(publicName("محمد\u200Cرضا")).toBe("محمد\u200Cرضا");
+    expect(publicName("   ")).toBeNull();
+    expect(publicName(null)).toBeNull();
+  });
+
+  it("turns down names that are links or addresses", () => {
+    for (const bad of ["https://spam.example", "me@example.com", "evil.com", "www.x", "a<b", "Max\nZinko", "Max\u202EZinko", "w\u200Bww.evil", "\u200B", "...", "evil.\u200Ccom", "evil.\u200Ecom", "x1.com"]) expect(nameProblem(bad)).not.toBeNull();
+    for (const ok of ["Maksym Zinko", "Maksym Z.", "Zoë O'Brien-Ångström", "J. R. R. Tolkien", "St. John", "محمد\u200Cرضا", "", "  "]) expect(nameProblem(ok)).toBeNull();
+  });
+
+  it("writes today in the runtime's time zone, and capitalizes a value", () => {
+    expect(localDay(new Date(2026, 11, 14, 23, 59))).toBe("2026-12-14");
+    expect(localDay(new Date(2026, 0, 5, 0, 1))).toBe("2026-01-05");
+    expect(cap("today")).toBe("Today");
+    expect(cap("")).toBe("");
   });
 });

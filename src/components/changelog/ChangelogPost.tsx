@@ -1,5 +1,6 @@
 import { NOTE_TAG, type PostView, type StatusView } from "@/lib/view";
 import { Icon } from "../ui/Icon";
+import { LocalDate } from "../ui/LocalDate";
 import { StatusGlyph } from "../ui/StatusGlyph";
 import { OpenItemChip } from "./OpenItemChip";
 import { Prose } from "./Prose";
@@ -31,11 +32,15 @@ export function ChangelogPost({ post, statuses, preview }: { post: PostView; sta
           <div className={styles.relTxt}>
             <div className={styles.relMeta}>
               {post.version && <span className={styles.ver}>v{post.version}</span>}
-              <time dateTime={post.date.iso}>{post.date.long}</time>
+              <time dateTime={post.date.at ?? post.date.iso}>
+                <LocalDate date={post.date} show="long" />
+              </time>
               <span className={styles.ago} aria-hidden="true">
                 ·
               </span>
-              <span className={styles.ago}>{post.date.ago}</span>
+              <span className={styles.ago}>
+                <LocalDate date={post.date} show="ago" />
+              </span>
             </div>
             <h2 id={titleId}>{post.title || (preview && <span className={styles.phTitle}>Give it a title</span>)}</h2>
             {post.tags.length > 0 && (

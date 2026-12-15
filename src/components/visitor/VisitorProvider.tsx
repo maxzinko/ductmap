@@ -25,6 +25,8 @@ export type VisitorStatus = {
   /** False until visitorStatus() has answered. */
   loaded: boolean;
   email: string | null;
+  /** The name they gave when they first posted, if any. */
+  name: string | null;
   voted: ReadonlySet<VoteKey>;
   subscribed: boolean;
   /** Their own requests waiting for the team's approval. */
@@ -89,7 +91,7 @@ export function useVisitor() {
   return ctx;
 }
 
-const NOBODY: VisitorStatus = { loaded: true, email: null, voted: new Set(), subscribed: false, waiting: [], preferences: null };
+const NOBODY: VisitorStatus = { loaded: true, email: null, name: null, voted: new Set(), subscribed: false, waiting: [], preferences: null };
 const LOADING: VisitorStatus = { ...NOBODY, loaded: false };
 
 type StatusResult = Awaited<ReturnType<typeof visitorStatus>>;
@@ -101,6 +103,7 @@ function statusFrom(r: StatusResult): VisitorStatus | null {
   return {
     loaded: true,
     email: v.email,
+    name: v.name,
     voted: new Set<VoteKey>([...v.items.map((id) => voteKey({ kind: "item", id })), ...v.requests.map((id) => voteKey({ kind: "request", id }))]),
     subscribed: v.subscribed,
     waiting: v.waiting,

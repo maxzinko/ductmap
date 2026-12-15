@@ -98,7 +98,7 @@ export async function triageData(scope: AdminScope): Promise<TriageData> {
       type: r.type,
       status: r.status,
       author: who(r.authorName, r.authorEmail),
-      created: { iso: r.createdAt.toISOString(), ago: relative(iso, now), short: shortDate(iso, true), long: longDate(iso) },
+      created: { iso: r.createdAt.toISOString(), ago: relative(iso, now), short: shortDate(iso, true), long: longDate(iso), at: r.createdAt.toISOString() },
       votes: r.votes,
       voters: voters.get(r.id) ?? [],
       itemId: r.itemId,

@@ -16,7 +16,6 @@ import { revalidateTag } from "next/cache";
 import * as z from "zod";
 import { settingsWithDefaults, type VisitorAction } from "@/db/schema";
 import { boardForHost } from "@/lib/board";
-import { isoDay } from "@/lib/format";
 import { getRequests, getRoadmap } from "@/lib/public-data";
 import { matcher, rank, SUGGEST_SCORE } from "@/lib/similar";
 import { confirmEmail } from "@/lib/emails/visitor";
@@ -25,6 +24,7 @@ import { and, eq } from "drizzle-orm";
 import { REQUEST_STATUS, type RequestStatus, type StatusKind, type Tone } from "@/lib/view";
 import { appUrl, mode } from "@/lib/server/instance";
 import { sendMail } from "@/lib/server/mail";
+import { nameProblem } from "@/lib/format";
 import { LIMITS, type Window } from "@/lib/server/limits";
 import { allow, clientIp } from "@/lib/server/rate-limit";
 import { boardOrigin, mailBoard } from "@/lib/server/notify";
@@ -36,6 +36,7 @@ import {
   preferences as readPreferences,
   prefToken,
   savePreferences,
+  setVisitorName,
   setVote,
   startConfirmation,
   subscribe as subscribeVisitor,
@@ -51,7 +52,7 @@ import {
 } from "@/lib/server/visitors";
 
 export type VoteTarget = { kind: "item" | "request"; id: string };
-export type RequestDraft = { type: "feature" | "bug"; title: string; details: string };
+export type RequestDraft = { type: "feature" | "bug"; title: string; details: string; name?: string };
 export type Fail = { ok: false; error: string; code?: string; needEmail?: true };
 
 /**
@@ -101,7 +102,10 @@ async function run<R extends { ok: boolean }>(fn: () => Promise<R>): Promise<R |
 /** Votes change counts on the public page; serve the old page while the new one renders (cheap under load). */
 const counts = (boardId: string) => revalidateTag(`board:${boardId}`, "max");
 
-/** One of the visitor's own requests waiting for approval: only they see it, on the Requests page. */
+/**
+ * One of the visitor's own requests waiting for approval: only they see it, on the Requests page. `created` is the
+ * moment it was posted (ISO), written as a day in the reader's time zone.
+ */
 export type WaitingRequest = { id: string; type: "feature" | "bug"; title: string; description: string; created: string };
 
 /**
@@ -118,7 +122,7 @@ export async function visitorStatus() {
       ok: true as const,
       visitor: {
         ...state,
-        waiting: waiting.map((r): WaitingRequest => ({ id: r.id, type: r.type, title: r.title, description: r.description, created: isoDay(r.createdAt) })),
+        waiting: waiting.map((r): WaitingRequest => ({ id: r.id, type: r.type, title: r.title, description: r.description, created: r.createdAt.toISOString() })),
         preferences: `/v/preferences?t=${encodeURIComponent(token)}`,
       },
     };
@@ -144,6 +148,13 @@ const draft = z.object({
   type: z.enum(["feature", "bug"]),
   title: z.string().trim().min(3, "Give it a short title.").max(120, "Keep the title under 120 characters."),
   details: z.string().trim().max(5000, "That’s a lot of detail. Keep it under 5,000 characters."),
+  /** Their name, asked the first time they post: the page shows it as "Maksym Z." (publicName). */
+  name: z
+    .string()
+    .trim()
+    .max(60, "Keep your name under 60 characters.")
+    .refine((n) => !nameProblem(n), "Just your name, please: no links or addresses.")
+    .optional(),
 });
 
 export async function postRequest(input: RequestDraft) {
@@ -226,7 +237,7 @@ export async function similar(title: string) {
 
 const actionInput: z.ZodType<VisitorAction> = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("vote"), target: z.enum(["item", "request"]), id: z.uuid() }),
-  z.object({ kind: z.literal("post"), type: z.enum(["feature", "bug"]), title: draft.shape.title, details: draft.shape.details }),
+  z.object({ kind: z.literal("post"), type: z.enum(["feature", "bug"]), title: draft.shape.title, details: draft.shape.details, name: draft.shape.name }),
   z.object({ kind: z.literal("subscribe") }),
   z.object({ kind: z.literal("signin") }),
 ]);
@@ -309,6 +320,18 @@ export async function updatePreferences(token: string, prefs: { updates: boolean
     const { b, v } = await fromToken(token);
     await savePreferences(b, v.id, prefsInput.parse(prefs));
     return { ok: true };
+  });
+}
+
+/** Sets or clears their name, from the preferences page. Their requests show it at the page's next render. */
+export async function updateName(token: string, name: string) {
+  return run(async () => {
+    const { b, v } = await fromToken(token);
+    const clean = draft.shape.name.parse(name) || null;
+    await limit("name", LIMITS.nameChanges);
+    await setVisitorName(v.id, clean);
+    counts(b.id);
+    return { ok: true, name: clean };
   });
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { isoDay, longDate, relative, shortDate } from "@/lib/format";
+import { localDay, longDate, relative, shortDate } from "@/lib/format";
 import type { PostView, RequestView } from "@/lib/view";
 import { useVisitor } from "../visitor/VisitorProvider";
 import { useSuggest } from "../board/Submit";
@@ -36,7 +36,7 @@ export function RequestsView({ requests, latest }: { requests: RequestView[]; la
   const list = requests
     .filter((r) => !featured.includes(r))
     .filter((r) => !q || `${r.title} ${r.description}`.toLowerCase().includes(q))
-    .sort((a, b) => (sort === "new" ? b.created.iso.localeCompare(a.created.iso) : b.votes - a.votes));
+    .sort((a, b) => (sort === "new" ? (b.created.at ?? b.created.iso).localeCompare(a.created.at ?? a.created.iso) : b.votes - a.votes));
   const mine = useMine(requests).filter(({ request: r }) => !q || `${r.title} ${r.description}`.toLowerCase().includes(q));
 
   return (
@@ -133,25 +133,28 @@ export function RequestsView({ requests, latest }: { requests: RequestView[]; la
  */
 function useMine(requests: RequestView[]) {
   const { posted, status } = useVisitor();
-  const [today] = useState(() => isoDay(new Date()));
+  const [today] = useState(() => localDay(new Date()));
   const shown = new Set(requests.map((r) => r.id));
   const waiting = new Set(status.waiting.map((w) => w.id));
   const all = [...posted, ...status.waiting.filter((w) => !posted.some((p) => p.id === w.id)).map((w) => ({ ...w, pending: true }))];
   return all
     .filter((p) => !shown.has(p.id))
-    .map((p) => ({
-      waiting: p.pending || waiting.has(p.id),
-      request: {
-        id: p.id,
-        title: p.title,
-        description: p.description,
-        status: "open",
-        author: "You",
-        itemId: null,
-        votes: 1,
-        created: { iso: p.created, short: shortDate(p.created), long: longDate(p.created), ago: relative(p.created, today) },
-        reply: null,
-        declineReason: null,
-      } satisfies RequestView,
-    }));
+    .map((p) => {
+      const day = localDay(new Date(p.created));
+      return {
+        waiting: p.pending || waiting.has(p.id),
+        request: {
+          id: p.id,
+          title: p.title,
+          description: p.description,
+          status: "open",
+          author: "You",
+          itemId: null,
+          votes: 1,
+          created: { iso: day, short: shortDate(day), long: longDate(day), ago: relative(day, today), at: p.created },
+          reply: null,
+          declineReason: null,
+        } satisfies RequestView,
+      };
+    });
 }

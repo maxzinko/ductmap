@@ -37,6 +37,7 @@ async function Prefs({ searchParams }: Pick<PageProps<"/v/preferences">, "search
     <Preferences
       token={token}
       email={v.email}
+      name={v.name}
       boardName={board.name}
       host={host}
       initial={{ updates: prefs.updates, changelog: prefs.changelog }}

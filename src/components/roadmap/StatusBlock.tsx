@@ -6,6 +6,7 @@ import { KIND_SHAPE } from "@/lib/shapes";
 import type { ItemView, StatusView } from "@/lib/view";
 import { buttonClass } from "../ui/Button";
 import { Icon } from "../ui/Icon";
+import { useLocalDate } from "../ui/LocalDate";
 import { Deco } from "../ui/Shapes";
 import { StatusGlyph } from "../ui/StatusGlyph";
 import { ItemCard } from "./ItemCard";
@@ -103,13 +104,21 @@ export function StatusBlock({
                 </Link>
               )
             : updated && (
-                <span className={`${styles.fresh} ${status.kind === "progress" ? styles.live : ""}`} {...foldAttrs} title={`Last change ${updated.long}`}>
-                  <i aria-hidden="true" />
-                  Updated {updated.ago}
-                </span>
+                <Updated date={updated} className={`${styles.fresh} ${status.kind === "progress" ? styles.live : ""}`} attrs={foldAttrs} />
               )}
         </div>
       )}
     </section>
+  );
+}
+
+/** "Updated yesterday", with the day on hover, both in the reader's time zone. */
+function Updated({ date, className, attrs }: { date: ItemView["updated"]; className: string; attrs: Record<string, string> }) {
+  const d = useLocalDate(date);
+  return (
+    <span className={className} {...attrs} title={`Last change ${d.long}`}>
+      <i aria-hidden="true" />
+      Updated {d.ago}
+    </span>
   );
 }

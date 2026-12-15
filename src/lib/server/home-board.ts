@@ -6,7 +6,7 @@ import { ownBoard } from "@/components/site/own-board";
 import { and, eq, gt, min, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { settingsWithDefaults } from "@/db/schema";
-import { isoDay, longDate, shortDate } from "@/lib/format";
+import { isoDay, longDate, publicName, shortDate } from "@/lib/format";
 import { inlineText, parseInline, parsePostBody } from "@/lib/post-body";
 import { getChangelog, getRequests, getRoadmap } from "@/lib/public-data";
 import type { RequestStatus } from "@/lib/view";
@@ -102,7 +102,7 @@ export async function homeBoardPreview(): Promise<PreviewBrand | null> {
           body: clip(r.description, 200),
           votes: r.votes,
           status: REQUEST_STATUS[r.status] ?? "open",
-          who: r.author ?? "Someone",
+          who: publicName(r.author) ?? "Someone",
           when: shortDate(isoDay(r.createdAt), true),
         })),
       posts: posts.slice(0, 5).map((p) => {

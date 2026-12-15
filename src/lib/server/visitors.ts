@@ -336,7 +336,7 @@ async function postsThisHour(visitorId: string, tx: Pick<typeof db, "select"> = 
  * Posts a request from a confirmed visitor: public as `new`, or `pending` when the board approves posts first. Every
  * way in ends here (a confirmed browser posting, the code, the emailed link), so this is where the team hears of it.
  */
-export async function postRequest(board: Board, visitorId: string, input: { type: "feature" | "bug"; title: string; details: string }) {
+export async function postRequest(board: Board, visitorId: string, input: { type: "feature" | "bug"; title: string; details: string; name?: string }) {
   const settings = settingsWithDefaults(board.settings);
   if (!settings.sections.requests) throw new VisitorError("This board isn’t taking requests right now.", "gone");
   const pending = settings.requests.whoCanPost === "approve";
@@ -344,6 +344,9 @@ export async function postRequest(board: Board, visitorId: string, input: { type
     // One visitor's posts queue up here, so parallel posts can't all pass the hourly limit.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`visitor-post:${visitorId}`}))`);
     if ((await postsThisHour(visitorId, tx)) >= POSTS_PER_HOUR) throw new VisitorError(TOO_MANY_POSTS, "throttled");
+    // The name they gave with it (asked the first time): theirs on every request, and in emails' "Hi Maksym".
+    const name = input.name?.trim();
+    if (name) await tx.update(schema.visitors).set({ name }).where(eq(schema.visitors.id, visitorId));
     const [request] = await tx
       .insert(schema.requests)
       .values({
@@ -401,12 +404,18 @@ export async function visitorState(board: Board, visitorId: string) {
   ]);
   return {
     email: visitor?.email ?? null,
+    name: visitor?.name ?? null,
     items: votes.flatMap((v) => (v.itemId ? [v.itemId] : [])),
     requests: votes.flatMap((v) => (v.requestId ? [v.requestId] : [])),
     subscribed: !!sub && !sub.unsubscribedAt && sub.changelog !== "never",
     /** Their own requests still waiting for approval (only they see these). */
     waiting: posted.map((p) => p.id),
   };
+}
+
+/** Their name (null: none), from the preferences page. It shows on their requests as "Maksym Z." (publicName). */
+export async function setVisitorName(visitorId: string, name: string | null) {
+  await db.update(schema.visitors).set({ name }).where(eq(schema.visitors.id, visitorId));
 }
 
 /** Email preferences, read for the preferences page. */

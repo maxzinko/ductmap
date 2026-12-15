@@ -3,6 +3,7 @@
 import { REQUEST_STATUS, type RequestView } from "@/lib/view";
 import { useDetail } from "../detail/DetailProvider";
 import { RequestChip, StatusChipButton, WaitingChip } from "../ui/Chips";
+import { useLocalDate } from "../ui/LocalDate";
 import { Vote } from "../ui/Vote";
 import styles from "./Requests.module.css";
 
@@ -13,6 +14,7 @@ import styles from "./Requests.module.css";
  */
 export function RequestRow({ request: r, mine }: { request: RequestView; mine?: "posted" | "waiting" }) {
   const { data, openItem, openRequest } = useDetail();
+  const created = useLocalDate(r.created);
   const item = r.status === "accepted" && r.itemId ? data.items[r.itemId] : null;
   const itemStatus = item ? data.statuses.find((s) => s.id === item.statusId) : null;
   const waiting = mine === "waiting";
@@ -56,7 +58,7 @@ export function RequestRow({ request: r, mine }: { request: RequestView; mine?: 
         <div className={styles.meta}>
           <span>{r.author}</span>
           <span aria-hidden="true">·</span>
-          <span title={r.created.long}>{r.created.ago}</span>
+          <span title={created.long}>{created.ago}</span>
           {waiting && (
             <>
               <span aria-hidden="true">·</span>

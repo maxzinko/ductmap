@@ -7,6 +7,7 @@ import { KIND_SHAPE } from "@/lib/shapes";
 import { iconButtonClass } from "../ui/Button";
 import { flashWhenReady } from "../ui/flash";
 import { Icon } from "../ui/Icon";
+import { useLocalDate } from "../ui/LocalDate";
 import { Deco } from "../ui/Shapes";
 import { StatusGlyph } from "../ui/StatusGlyph";
 import { Vote } from "../ui/Vote";
@@ -25,7 +26,8 @@ export function ItemDetail({ id, titleId, close }: { id: string; titleId: string
   const status = data.statuses.find((s) => s.id === item.statusId)!;
   const done = status.kind === "done";
   const type = item.type === "bug" ? "Bug" : "Feature";
-  const updated = `Updated ${item.updated.ago}`;
+  const updatedAt = useLocalDate(item.updated);
+  const updated = `Updated ${updatedAt.ago}`;
   // The date chip: when it shipped, or when it's expected, in few words so the chips fit one row. Its spoken name
   // starts from those words, so voice control finds it by what it shows; the tip and the name add when it changed.
   const date = done

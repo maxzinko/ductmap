@@ -5,7 +5,7 @@
 import { cacheLife } from "next/cache";
 import { boardSettingsDefaults } from "@/db/schema";
 import type { Board } from "./board";
-import { isoDay, longDate, relative, shortDate, target } from "./format";
+import { isoDay, longDate, publicName, relative, shortDate, target } from "./format";
 import { artFromStored, fallbackPlaces } from "./changelog-draft";
 import { parsePostBody } from "./post-body";
 import { getChangelog, getRequests, getRoadmap } from "./public-data";
@@ -44,6 +44,8 @@ export async function today(): Promise<string> {
 }
 
 const dateView = (iso: string, now: string): DateView => ({ iso, short: shortDate(iso), long: longDate(iso), ago: relative(iso, now) });
+/** A moment's date: its UTC day, and the moment itself for the reader's browser to write in their time zone. */
+const momentView = (at: Date, now: string): DateView => ({ ...dateView(isoDay(at), now), at: at.toISOString() });
 
 const REQUEST_FROM_DB: Record<string, RequestStatus> = { new: "open", review: "review", accepted: "accepted", declined: "declined" };
 
@@ -76,7 +78,7 @@ export async function boardView(board: Board): Promise<BoardView> {
       votes: i.votes,
       target: target(i.targetKind, i.targetValue),
       shipped: i.shippedOn ? dateView(i.shippedOn, now) : null,
-      updated: dateView(isoDay(i.updatedAt), now),
+      updated: momentView(i.updatedAt, now),
     }));
   const itemStatus = new Map(items.map((i) => [i.id, i.statusId]));
   const doneTone = statuses.find((s) => s.kind === "done")?.tone ?? "green";
@@ -90,10 +92,10 @@ export async function boardView(board: Board): Promise<BoardView> {
       title: r.title,
       description: r.description,
       status: REQUEST_FROM_DB[r.status] ?? "open",
-      author: r.author ?? "Someone",
+      author: publicName(r.author) ?? "Someone",
       itemId: r.itemId && itemStatus.has(r.itemId) ? r.itemId : null,
       votes: r.votes,
-      created: dateView(isoDay(r.createdAt), now),
+      created: momentView(r.createdAt, now),
       reply: r.reply ? { text: r.reply, by: r.replyBy ?? "The team" } : null,
       declineReason: r.status === "declined" ? r.declineReason : null,
     })),
@@ -106,7 +108,7 @@ export async function boardView(board: Board): Promise<BoardView> {
         version: p.version,
         title: p.title,
         tags: p.tags.filter((t): t is PostView["tags"][number] => t in NOTE_TAG),
-        date: dateView(isoDay(p.publishedAt), now),
+        date: momentView(p.publishedAt, now),
         prose: body.prose,
         notes: body.notes,
         items: p.items.map((i) => ({ ...i, statusId: itemStatus.get(i.id) ?? null })),

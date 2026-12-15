@@ -115,6 +115,6 @@ export function RoadmapView({
 /** The newest change in a status (whatever the filter), for "Updated yesterday". */
 function latestUpdate(items: ItemView[], statusId: string) {
   let latest: ItemView["updated"] | null = null;
-  for (const i of items) if (i.statusId === statusId && (!latest || i.updated.iso > latest.iso)) latest = i.updated;
+  for (const i of items) if (i.statusId === statusId && (!latest || (i.updated.at ?? i.updated.iso) > (latest.at ?? latest.iso))) latest = i.updated;
   return latest;
 }

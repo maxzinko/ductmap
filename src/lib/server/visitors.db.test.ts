@@ -87,6 +87,27 @@ describe.runIf(!!url)("visitors and outbox (database)", () => {
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(10);
   });
 
+  it("keeps the name given with a post, and only replaces it with another", async () => {
+    const { code } = await V.startConfirmation(board, "named@example.com", { kind: "subscribe" });
+    const { visitorId } = await V.confirmCode(board, "named@example.com", code);
+    const name = async () => (await db.query.visitors.findFirst({ where: (v, { eq }) => eq(v.id, visitorId) }))?.name;
+    await V.postRequest(board, visitorId, { type: "feature", title: "Named idea", details: "", name: "  Maksym Zinko " });
+    expect(await name()).toBe("Maksym Zinko");
+    await V.postRequest(board, visitorId, { type: "feature", title: "Second idea", details: "" });
+    expect(await name()).toBe("Maksym Zinko");
+    await V.postRequest(board, visitorId, { type: "feature", title: "Third idea", details: "", name: "Max Zinko" });
+    expect(await name()).toBe("Max Zinko");
+    await V.setVisitorName(visitorId, null);
+    expect(await name()).toBeNull();
+  });
+
+  it("carries the name through the emailed code", async () => {
+    const action = { kind: "post" as const, type: "feature" as const, title: "Coded idea", details: "", name: "Ana Bea" };
+    const { code } = await V.startConfirmation(board, "coded@example.com", action);
+    const { visitorId } = await V.confirmCode(board, "coded@example.com", code);
+    expect((await db.query.visitors.findFirst({ where: (v, { eq }) => eq(v.id, visitorId) }))?.name).toBe("Ana Bea");
+  });
+
   it("stops queued mail when a visitor unsubscribes", async () => {
     const { code } = await V.startConfirmation(board, "leaver@example.com", { kind: "subscribe" });
     const { visitorId } = await V.confirmCode(board, "leaver@example.com", code);

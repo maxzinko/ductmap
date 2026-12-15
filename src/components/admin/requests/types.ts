@@ -16,7 +16,8 @@ export type TriageRequest = {
   type: ItemType;
   status: TriageStatus;
   author: string;
-  created: { iso: string; ago: string; short: string; long: string };
+  /** `iso` and `at` are the moment it was posted; `ago` is rewritten in the reader's time zone (LocalDate). */
+  created: { iso: string; ago: string; short: string; long: string; at: string };
   /** Confirmed votes. */
   votes: number;
   /** The first few voters' names, for the avatar stack. */
