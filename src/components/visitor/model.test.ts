@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailProblem, landingNote, shownCount, toggledCount, voteKey, voteText, withoutLanding } from "./model";
+import { emailProblem, landingNote, shownCount, toggledCount, voteKey, withoutLanding } from "./model";
 
 const ID = "0b6f3c0e-8a5d-4c1e-9f3a-2d7e6b5a4c31";
 
@@ -28,21 +28,6 @@ describe("vote counts while the cached page catches up", () => {
 
   it("keys items and requests apart", () => {
     expect(voteKey({ kind: "item", id: "a" })).not.toBe(voteKey({ kind: "request", id: "a" }));
-  });
-});
-
-describe("voteText", () => {
-  it("counts people, and you", () => {
-    expect(voteText(1, true)).toBe("1 person wants this");
-    expect(voteText(36, true)).toBe("36 people want this");
-    expect(voteText(1, true, true)).toBe("Just you so far");
-    expect(voteText(2, true, true)).toBe("You and 1 other");
-    expect(voteText(36, true, true)).toBe("You and 35 others");
-  });
-
-  it("keeps quiet about numbers when the board hides them", () => {
-    expect(voteText(36, false)).toBe("Want it? Give it a vote");
-    expect(voteText(36, false, true)).toBe("You want this too");
   });
 });
 

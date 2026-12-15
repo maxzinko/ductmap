@@ -670,10 +670,17 @@ function PricingTeaser() {
   const pro = founding ? FOUNDING : PAID;
   return (
     <section className={`${s.wrap} ${s.sec}`} aria-labelledby="pt-h">
-      <div className={s.secH}>
-        <span className={s.eyebrow}>Pricing</span>
-        <h2 id="pt-h">Free to start. One flat price after.</h2>
-        <p>Pay for features, never for headcount. Every new cloud board starts with {TRIAL_DAYS} days of Pro, free, no card needed.</p>
+      {/* "Compare plans" sits beside the heading (below 1100px, right-aligned under it), so nothing trails the cards. */}
+      <div className={l.ptHead}>
+        <div className={s.secH}>
+          <span className={s.eyebrow}>Pricing</span>
+          <h2 id="pt-h">Free to start. One flat price after.</h2>
+          <p>Every new cloud board starts with {TRIAL_DAYS} days of Pro, free, no card needed.</p>
+        </div>
+        <Link className={`${buttonClass("tonal")} ${l.ptMore}`} href="/pricing">
+          Compare plans
+          <Icon name="arrow_forward" className={s.arrow} />
+        </Link>
       </div>
       <div className={l.pt}>
         <article className={l.ptC}>
@@ -706,16 +713,6 @@ function PricingTeaser() {
         </article>
       </div>
       <SelfHostLine />
-      <div className={l.ptFoot}>
-        <span className={`${s.chip} ${l.noSeat}`}>
-          <Icon name="groups" fill />
-          No per-seat pricing, ever
-        </span>
-        <Link className={buttonClass("tonal")} href="/pricing">
-          Compare plans
-          <Icon name="arrow_forward" className={s.arrow} />
-        </Link>
-      </div>
     </section>
   );
 }

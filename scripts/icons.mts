@@ -61,7 +61,6 @@ const ICONS = [
   "group",
   "group_add",
   "group_off",
-  "groups",
   "help",
   "history",
   "home",

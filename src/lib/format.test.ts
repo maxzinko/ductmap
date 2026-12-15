@@ -19,9 +19,9 @@ describe("format", () => {
   });
 
   it("reads loose targets", () => {
-    expect(target("month", "2026-11")).toEqual({ short: "Nov", long: "November 2026" });
-    expect(target("quarter", "2027-Q1")).toEqual({ short: "Q1", long: "Q1 2027" });
-    expect(target("soon", null)).toEqual({ short: "Soon", long: "Soon" });
+    expect(target("month", "2026-11")).toEqual({ short: "Nov", mid: "Nov 2026", long: "November 2026" });
+    expect(target("quarter", "2027-Q1")).toEqual({ short: "Q1", mid: "Q1 2027", long: "Q1 2027" });
+    expect(target("soon", null)).toEqual({ short: "Soon", mid: "Soon", long: "Soon" });
     expect(target("none", null)).toBeNull();
     expect(target("month", "garbage")).toBeNull();
   });

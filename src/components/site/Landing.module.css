@@ -751,6 +751,17 @@ a.url:focus-visible {
 }
 
 /* ============ pricing teaser ============ */
+.ptHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  flex-wrap: wrap;
+}
+.ptMore {
+  flex: none;
+  margin-bottom: 6px;
+}
 .pt {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -827,26 +838,6 @@ a.url:focus-visible {
   font-size: 20px;
   color: var(--strong);
 }
-.ptFoot {
-  margin-top: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.ptFoot .noSeat {
-  height: 40px;
-  padding: 0 16px 0 12px;
-  border-radius: 999px;
-  font-weight: 600;
-  background: var(--ter-c);
-  color: var(--on-ter-c);
-  --icon-fill: 1;
-}
-.ptFoot .noSeat > svg {
-  color: inherit;
-}
 
 /* ============ responsive ============ */
 @media (max-width: 1240px) {
@@ -863,6 +854,20 @@ a.url:focus-visible {
   }
 }
 @media (max-width: 1100px) {
+  /* below this the heading and the button don't fit side by side: the button goes under the lede, right-aligned,
+     with even gaps above and below it */
+  .ptHead {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
+  .ptMore {
+    align-self: flex-end;
+    margin: 0;
+  }
+  .pt {
+    margin-top: 24px;
+  }
   .loopGrid {
     grid-template-columns: 1fr 1fr;
   }

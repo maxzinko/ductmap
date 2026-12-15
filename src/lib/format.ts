@@ -38,20 +38,23 @@ export function relative(iso: string, today: string) {
   return months <= 1 ? "1 month ago" : `${months} months ago`;
 }
 
-export type Target = { short: string; long: string };
+export type Target = { short: string; mid: string; long: string };
 
-/** An item's loose target: month "2026-11" → Nov / November 2026, quarter "2027-Q1" → Q1 / Q1 2027. */
+/**
+ * An item's loose target: month "2026-11" → Nov / Nov 2026 / November 2026, quarter "2027-Q1" → Q1 / Q1 2027 / Q1 2027.
+ * `mid` is for tight spots that still need the year, like the item detail's date chip.
+ */
 export function target(kind: "none" | "soon" | "month" | "quarter", value: string | null): Target | null {
-  if (kind === "soon") return { short: "Soon", long: "Soon" };
+  if (kind === "soon") return { short: "Soon", mid: "Soon", long: "Soon" };
   if (!value) return null;
   if (kind === "month") {
     const [y, m] = value.split("-").map(Number);
     if (!y || !m || m < 1 || m > 12) return null;
-    return { short: MON[m - 1], long: `${MONL[m - 1]} ${y}` };
+    return { short: MON[m - 1], mid: `${MON[m - 1]} ${y}`, long: `${MONL[m - 1]} ${y}` };
   }
   if (kind === "quarter") {
     const match = /^(\d{4})-(Q[1-4])$/.exec(value);
-    return match ? { short: match[2], long: `${match[2]} ${match[1]}` } : null;
+    return match ? { short: match[2], mid: `${match[2]} ${match[1]}`, long: `${match[2]} ${match[1]}` } : null;
   }
   return null;
 }

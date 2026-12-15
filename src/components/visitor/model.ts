@@ -24,13 +24,6 @@ export function toggledCount(votes: number, o: VoteOverride | undefined, on: boo
   return { base: votes, count: Math.max(0, shownCount(votes, o) + (on ? 1 : -1)) };
 }
 
-/** "36 people want this" beside a dialog's vote, saying so when one of them is you. */
-export function voteText(votes: number, showVotes: boolean, voted = false) {
-  if (!showVotes) return voted ? "You want this too" : "Want it? Give it a vote";
-  if (voted) return votes <= 1 ? "Just you so far" : `You and ${votes - 1} other${votes - 1 === 1 ? "" : "s"}`;
-  return votes === 1 ? "1 person wants this" : `${votes} people want this`;
-}
-
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** What's wrong with an email as typed, or "" when it looks right. */

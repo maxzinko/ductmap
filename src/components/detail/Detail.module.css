@@ -30,12 +30,87 @@ button.close {
   padding-right: 48px;
   min-height: 28px;
 }
+/* an item's facts as chips: status, type and area are icons only, the date has words (ItemDetail, TipChip) */
+.tipWrap {
+  position: relative;
+  display: inline-flex;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--card);
+  color: var(--ct);
+  font: 500 13px/18px var(--f);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip:has(> span) {
+  padding: 0 10px 0 8px;
+}
+.chip[data-bug] {
+  background: var(--err-c);
+  color: var(--on-err-c);
+}
+.chip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+/* the tip under a chip, shown by TipChip (hover, keyboard focus or a tap); long ones wrap rather than meet the
+   hero's clipped edge, and the ::before bridges the gap so a mouse can move onto the tip */
+.tip {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 8px);
+  left: 0;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 96px));
+  padding: 6px 10px;
+  border-radius: var(--r-s);
+  background: var(--inv-s);
+  color: var(--inv-on-s);
+  font: 500 13px/18px var(--f);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.15s var(--ease),
+    transform 0.15s var(--ease),
+    visibility 0.15s;
+}
+.tip::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0 100%;
+}
+.tip[data-align="end"] {
+  left: auto;
+  right: 0;
+}
+.tipWrap[data-open] .tip {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+/* on touch screens a tap on the tip falls through to what's under it, which closes the tip */
+@media (hover: none) {
+  .tip {
+    pointer-events: none;
+  }
+}
 .title {
   margin-top: 14px;
   font: 650 32px/40px var(--f);
   letter-spacing: -0.01em;
 }
-/* the vote is the dialog's main action: a large button in the hero, with who-wants-it beside it */
+/* the vote is the dialog's main action: a large button in the hero */
 .act {
   margin-top: 22px;
   padding-right: 120px;
@@ -44,22 +119,19 @@ button.close {
   flex-wrap: wrap;
   gap: 8px 14px;
 }
-.vt {
-  font: 500 14px/20px var(--f);
-  color: var(--sub);
-}
 .body {
-  padding: 14px 24px 24px;
+  padding: 16px 24px 24px;
 }
+/* the description is the body's main text */
 .desc {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 17px;
+  line-height: 27px;
 }
 .desc > * {
   margin: 0;
 }
 .desc > * + * {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 .desc ul,
 .desc ol {
@@ -88,10 +160,6 @@ button.close {
   margin: 2px 0 0;
   font: 500 15px/22px var(--f);
 }
-.muted {
-  color: var(--on-s-v);
-  font-weight: 400;
-}
 .link {
   margin-top: 8px;
   width: 100%;
@@ -110,6 +178,9 @@ button.close {
 }
 .facts + .link {
   margin-top: 12px;
+}
+.desc + .link {
+  margin-top: 18px;
 }
 .link:active {
   border-radius: var(--r-m);
@@ -178,6 +249,10 @@ button.close {
   }
   .act {
     padding-right: 64px;
+  }
+  /* closer to the close button (40px at 10px from the edge), so an item's four chips fit one row at 360px */
+  .pills {
+    padding-right: 36px;
   }
   .body {
     padding: 12px 18px 20px;

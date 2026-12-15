@@ -8,7 +8,7 @@ import { RequestChip } from "../ui/Chips";
 import { Icon } from "../ui/Icon";
 import { Deco } from "../ui/Shapes";
 import { StatusGlyph } from "../ui/StatusGlyph";
-import { Vote, VoteText } from "../ui/Vote";
+import { Vote } from "../ui/Vote";
 import { useDetail } from "./DetailProvider";
 import styles from "./Detail.module.css";
 
@@ -35,7 +35,6 @@ export function RequestDetail({ id, titleId, close }: { id: string; titleId: str
         </h2>
         <div className={styles.act} data-ask-row="">
           <Vote target={{ kind: "request", id }} title={r.title} votes={r.votes} showVotes={data.showVotes} size="lg" tone={meta.tone} />
-          <VoteText target={{ kind: "request", id }} votes={r.votes} showVotes={data.showVotes} className={styles.vt} />
         </div>
       </div>
       <div className={styles.body}>

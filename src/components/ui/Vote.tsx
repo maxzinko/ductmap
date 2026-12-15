@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { VoteTarget } from "@/lib/visitor-actions";
 import type { Tone } from "@/lib/view";
-import { voteText } from "../visitor/model";
 import { useVisitor, useVoteState } from "../visitor/VisitorProvider";
 import { Icon } from "./Icon";
 import styles from "./Vote.module.css";
@@ -93,10 +92,4 @@ export function Vote({
       )}
     </button>
   );
-}
-
-/** "36 people want this" beside a dialog's vote, "You and 35 others" once you voted. */
-export function VoteText({ target, votes, showVotes, className }: { target: VoteTarget; votes: number; showVotes: boolean; className?: string }) {
-  const { voted, count } = useVoteState(target, votes);
-  return <span className={className}>{voteText(count, showVotes, voted)}</span>;
 }
