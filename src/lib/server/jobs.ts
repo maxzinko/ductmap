@@ -29,9 +29,9 @@ import { pruneDrafts } from "./signup";
  * - No new work starts after `budgetMs` (40 seconds), so a run ends within the cron route's `maxDuration` (60): what's
  *   left goes on the next run. Each job is safe to be cut off, too: billing writes its decisions down first.
  * - Pruning old outbox rows (see `pruneOutbox`), sign-up drafts past their day, and expired sign-in links, codes and
- *   sessions (see `pruneExpired`), about every 45 minutes per process.
+ *   sessions (see `pruneExpired`), at most every 40 minutes per process (each hourly run in the cloud).
  * - With CRON_HEARTBEAT_URL set, a ping to it at the end, at most every five minutes (see `pingHeartbeat`), so an
- *   uptime monitor notices when the jobs stop running. It never fails the run and gives up after 5 seconds.
+ *   uptime monitor notices when the jobs stop running. It never fails the run and gives up within about 9 seconds.
  *
  * `now` is for tests: it moves the digest's clock.
  */
@@ -86,8 +86,8 @@ async function run(now: Date, budgetMs: number) {
   let pruned = 0;
   let drafts = 0;
   let expired = 0;
-  // Under an hour apart with the cloud's 15-minute runs (40, not 45, so a run a moment early isn't skipped), so expired
-  // sign-in links go "within the hour" (Privacy).
+  // On every one of the cloud's hourly runs (40 minutes, so a run a moment early isn't skipped), so expired sign-in
+  // links go "within two hours" (Privacy: ten minutes past expiry, then the next run).
   if (now.getTime() - prunedAt > 40 * 60_000) {
     prunedAt = now.getTime();
     [pruned, drafts, expired] = await Promise.all([
@@ -100,7 +100,7 @@ async function run(now: Date, budgetMs: number) {
   }
   // What the jobs above queued (trial reminders, alerts, domain emails), with what's left of the budget.
   const sentAfter = await deliverDue(100, left(10_000)).catch(quietly("Sending email"));
-  // Last, after the work: it says the jobs ran. Never throws, and gives up after 5 seconds. Only when the database
+  // Last, after the work: it says the jobs ran. Never throws, and gives up within about 9 seconds. Only when the database
   // answers: every job above swallows its errors, and in the cloud this heartbeat is the database's uptime check
   // (CRON_HEARTBEAT_URL), so a database that's down must make it go quiet.
   if (await databaseUp()) await pingHeartbeat().catch(() => false);

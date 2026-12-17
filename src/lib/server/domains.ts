@@ -192,7 +192,7 @@ export async function addDomain(board: Board, input: string, now = new Date(), u
   if (mine) throw new DomainError(`Remove ${mine.host} first. A board has one custom domain.`);
   const rows = await db.select().from(schema.boardDomains).where(eq(schema.boardDomains.host, host));
   if (rows.some((r) => r.boardId && r.provenAt)) throw new DomainError("That domain is already connected to a board on Ductmap.");
-  if (rows.some((r) => !r.boardId && r.addedAt)) throw new DomainError("That domain is being disconnected. Try again in about 15 minutes.");
+  if (rows.some((r) => !r.boardId && r.addedAt)) throw new DomainError("That domain is being disconnected. Try again in about an hour.");
   const other = await db.query.boards.findFirst({ where: and(eq(schema.boards.customDomain, host), ne(schema.boards.id, board.id)), columns: { id: true } });
   if (other) throw new DomainError("That domain is already connected to a board on Ductmap.");
 
@@ -815,6 +815,9 @@ export async function expireUnproven(now = new Date(), end = Infinity): Promise<
 /** A row's check needs about this much time left: Vercel's calls, DNS and the HTTPS check, one after another. */
 const ROW_NEEDS_MS = 10_000;
 
+/** How early a check may run: see `domainJobs`. */
+const DUE_EARLY_MS = 2 * 60_000;
+
 /**
  * The background part (src/lib/server/jobs.ts): lets go of domains of boards not on Pro and of ones unproven for a
  * week, takes let-go domains off Vercel, then checks the domains that are due, oldest first. Every call finishes by
@@ -829,7 +832,9 @@ export async function domainJobs(now = new Date(), end = Infinity): Promise<{ ch
     const due = await db
       .select()
       .from(schema.boardDomains)
-      .where(and(isNotNull(schema.boardDomains.boardId), lte(schema.boardDomains.nextCheckAt, now)))
+      // A minute or two early counts as due: in the cloud the next chance is an hour away, and a check due an hour
+      // after the last run's start would otherwise just miss this run (starting a few seconds early) and wait two.
+      .where(and(isNotNull(schema.boardDomains.boardId), lte(schema.boardDomains.nextCheckAt, new Date(now.getTime() + DUE_EARLY_MS))))
       .orderBy(asc(schema.boardDomains.nextCheckAt))
       .limit(25);
     let checked = 0;

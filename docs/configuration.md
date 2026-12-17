@@ -113,7 +113,7 @@ Ductmap Cloud bills through Stripe. Without `STRIPE_SECRET_KEY` there's no billi
 billing section. (The site's pricing page is written for billing being on; only its founding price follows
 `FOUNDING_PRICE`.) A self-hosted instance never bills.
 
-Boards made while billing was off have no trial of their own. Within 15 minutes or so of the key being set, the
+Boards made while billing was off have no trial of their own. Within an hour or so of the key being set, the
 background jobs give each of them the same 14 days of Pro, starting then, and email its owners once to say so: up to
 100 boards a run, oldest first, until none are left. A board that's comped (Ductmap's own), subscribed, or had a trial
 already is left alone, so turning the key off and on again starts no board's trial twice.
@@ -220,7 +220,7 @@ Look it up in the Stripe Dashboard and settle it by hand. The reasons:
 | `refunded` | A payment was refunded outside Ductmap. All of the latest one ends its subscription. |
 | `fraud_warning` | Stripe warns a payment may be fraud. Refund it before it becomes a dispute. |
 | `event_failed` | A webhook event Stripe refused to act on for good. |
-| `closure_overdue` | A subscription that had to be closed still isn't after an hour. |
+| `closure_overdue` | A subscription that had to be closed still isn't after three hours. |
 | `closing_stored` | A subscription that had to be closed is a board's own. Nothing was done. |
 | `status_mismatch` | A board's stored status has disagreed with Stripe for over a day. |
 | `stripe_refused`, `check_failed` | Stripe refuses the key (`STRIPE_SECRET_KEY`), or the daily check failed for a board (once a day each). |
@@ -260,8 +260,11 @@ certificate. Without these variables the Domain section says custom domains aren
   Ductmap (`"app":"ductmap"`). Only then is the domain live: the board serves on it, links, emails, the RSS feed,
   `robots.txt`, `sitemap.xml` and sign-in use it, and `<slug>.<ROOT_DOMAIN>` redirects to it (307, cached by the
   browser for a minute; the proxy remembers hosts for 15 seconds), so disconnecting takes effect within a minute.
-- The background jobs check a waiting domain on each run at first (every 15 minutes in the cloud, where "Check now"
-  in Settings checks at once), then less often over the first day, and a live one every six hours, its TXT record included. A live domain that fails two checks in a row (or at once, if Vercel no
+- The background jobs check a waiting domain on each run at first, then less often over the first day (self-hosted;
+  the cloud's jobs run every hour, so there it's checked on each run, and "Check now" in Settings checks at once, as
+  does an open Settings page every 30 seconds for its first 10 minutes), and a live one every six hours, its TXT
+  record included. In the cloud a failed or broken domain's next check is the next hourly run, so a domain that
+  stops working falls back to the free link within an hour or two. A live domain that fails two checks in a row (or at once, if Vercel no
   longer verifies it or it was taken off the project by hand; it's never added back quietly) is broken: the board goes
   back to its free link until it works again. A broken domain without its TXT record loses its proof, so another
   board can prove it; so does one that's waiting (refused, or set up outside Ductmap), and nothing is added to Vercel

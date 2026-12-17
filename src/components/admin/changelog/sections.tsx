@@ -525,7 +525,7 @@ export function WhenSection({ d, update, quick }: { d: Draft; update: Update; qu
             })}
           </div>
           <p className={s.hint}>
-            Goes out {Number.isNaN(at.getTime()) ? "then" : whenLabel(at)}, your time ({zone}). The emails follow within 15 minutes.
+            Goes out {Number.isNaN(at.getTime()) ? "then" : whenLabel(at)}, your time ({zone}). The emails start going out within the hour.
           </p>
         </>
       ) : (

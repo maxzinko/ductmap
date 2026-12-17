@@ -697,7 +697,7 @@ export function buildServer(p: Principal): McpServer {
       return {
         [a.when === "now" ? "published" : "scheduled"]: true,
         post: await postAfter(pid),
-        emails: { subscribers: told.subscribers, voters: told.voters, note: a.when === "now" ? "They go out in about a minute." : "They go out within 15 minutes of the scheduled time." },
+        emails: { subscribers: told.subscribers, voters: told.voters, note: a.when === "now" ? "They go out in about a minute." : "They start going out within an hour of the scheduled time." },
       };
     },
   );

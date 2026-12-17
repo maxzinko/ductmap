@@ -44,17 +44,37 @@ describe("pingHeartbeat", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("never throws when the monitor is down, refuses, or hangs", async () => {
+  it("never throws when the monitor is down, refuses, or hangs, trying a failed ping once more", async () => {
+    const t = 10 * HEARTBEAT_EVERY;
+    fetchMock.mockRejectedValueOnce(new TypeError("fetch failed")).mockRejectedValueOnce(new TypeError("fetch failed"));
+    await expect(pingHeartbeat(t, URL)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(console.warn).toHaveBeenCalledTimes(1);
+
+    fetchMock.mockResolvedValueOnce(new Response("nope", { status: 500 })).mockResolvedValueOnce(new Response("nope", { status: 503 }));
+    await expect(pingHeartbeat(t + HEARTBEAT_EVERY, URL)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(console.warn).toHaveBeenCalledTimes(2);
+
+    // A hanging monitor: fetch rejects once the timeout signal fires.
+    const timeout = () => new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    fetchMock.mockRejectedValueOnce(timeout()).mockRejectedValueOnce(timeout());
+    await expect(pingHeartbeat(t + 2 * HEARTBEAT_EVERY, URL)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+    expect(console.warn).toHaveBeenCalledTimes(3);
+  });
+
+  it("gets past a blip on the second try, and doesn't retry a refusal", async () => {
     const t = 10 * HEARTBEAT_EVERY;
     fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
     await expect(pingHeartbeat(t, URL)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(console.warn).not.toHaveBeenCalled();
 
-    fetchMock.mockResolvedValueOnce(new Response("nope", { status: 500 }));
+    // A wrong URL won't be right half a second later.
+    fetchMock.mockResolvedValueOnce(new Response("no such heartbeat", { status: 404 }));
     await expect(pingHeartbeat(t + HEARTBEAT_EVERY, URL)).resolves.toBe(true);
-
-    // A hanging monitor: fetch rejects once the timeout signal fires.
-    fetchMock.mockRejectedValueOnce(new DOMException("The operation was aborted due to timeout", "TimeoutError"));
-    await expect(pingHeartbeat(t + 2 * HEARTBEAT_EVERY, URL)).resolves.toBe(true);
-    expect(console.warn).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(console.warn).toHaveBeenCalledTimes(1);
   });
 });

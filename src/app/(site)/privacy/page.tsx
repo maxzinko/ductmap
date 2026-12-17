@@ -25,7 +25,7 @@ const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
  * - Gemini: app/admin/changelog/actions.ts draftWithAi() sends the board's name and tagline and the picked items'
  *   titles, types and descriptions. Nothing else calls Gemini yet.
  * - retention: lib/server/prune.ts (verifications, sessions, visitor codes), lib/server/outbox.ts KEEP_DAYS,
- *   lib/server/signup.ts pruneDrafts, all run by lib/server/jobs.ts under an hour apart (the cloud's cron runs every 15 minutes).
+ *   lib/server/signup.ts pruneDrafts, all run by lib/server/jobs.ts on each of the cloud's hourly runs (about an hour apart).
  * - uploads (lib/server/uploads.ts) are never deleted, not even with their board. TODO(uploads): a cleanup job for
  *   images nothing points at any more (deleted boards, replaced logos, expired drafts), then update this page.
  * - rate limits: lib/server/rate-limit.ts, in memory, windows of up to an hour (every number is in lib/server/limits.ts).
@@ -252,7 +252,7 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>Sign-up drafts: their text, 24 hours.</li>
-        <li>Team sign-in links and codes: they stop working after 10 minutes, and we delete them within the hour after that.</li>
+        <li>Team sign-in links and codes: they stop working after 10 minutes, and we delete them within two hours after that.</li>
         <li>Visitors&apos; confirmation codes: they stop working after 15 minutes, and we delete them a day after they&apos;re used or run out.</li>
         <li>Sessions: 30 days, renewed while you use Ductmap, then deleted a day after they end.</li>
         <li>The content of sent email: 30 days. The short record of who was told about what stays as long as the board does.</li>
