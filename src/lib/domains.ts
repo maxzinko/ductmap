@@ -200,9 +200,8 @@ export function reasonFor(o: Observation, vercelTxt: boolean): string | null {
 }
 
 /**
- * When to look again. Waiting for DNS: every minute at first (in practice each run of the jobs, every hour in the
- * cloud, while Settings checks every 30 seconds for 10 minutes when it's open), then less often (5, 15, 60 minutes)
- * as the hours pass.
+ * When to look again. Waiting for DNS: every minute at first (each run of the jobs; an open Settings page also checks
+ * every 30 seconds for its first 10 minutes), then less often (5, 15, 60 minutes) as the hours pass.
  * Live: every 6 hours, or in 10 minutes after a failed check. Broken: every 30 minutes.
  */
 export function nextCheckIn(status: DomainStatus, failures: number, addedAt: Date, now: Date): number {

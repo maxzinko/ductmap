@@ -25,7 +25,7 @@ const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
  * - Gemini: app/admin/changelog/actions.ts draftWithAi() sends the board's name and tagline and the picked items'
  *   titles, types and descriptions. Nothing else calls Gemini yet.
  * - retention: lib/server/prune.ts (verifications, sessions, visitor codes), lib/server/outbox.ts KEEP_DAYS,
- *   lib/server/signup.ts pruneDrafts, all run by lib/server/jobs.ts on each of the cloud's hourly runs (about an hour apart).
+ *   lib/server/signup.ts pruneDrafts, all run by lib/server/jobs.ts under an hour apart (the cloud's cron runs every minute).
  * - uploads (lib/server/uploads.ts) are never deleted, not even with their board. TODO(uploads): a cleanup job for
  *   images nothing points at any more (deleted boards, replaced logos, expired drafts), then update this page.
  * - rate limits: lib/server/rate-limit.ts, in memory, windows of up to an hour (every number is in lib/server/limits.ts).
@@ -33,7 +33,7 @@ const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
  *   and emails them to the operator; lib/server/prune.ts deletes them a year after they came in.
  * - logs: lib/server/mail.ts prints an email it couldn't send (sign-in links and codes included) to the server log.
  * - visitors: "Delete my data" (deleteVisitor) and "Not you?" (forgetMe) in lib/visitor-actions.ts.
- * The processors (Vercel, Neon in Frankfurt, Resend's EU region) are how the cloud is deployed, not in the code.
+ * The processors (Vercel in Stockholm, Hetzner in Helsinki for the database, Resend's EU region) are how the cloud is deployed, not in the code.
  */
 const sections: LegalSection[] = [
   {
@@ -148,7 +148,7 @@ const sections: LegalSection[] = [
             <b>Vercel</b> hosts the app, serves it through its network, keeps request logs, and stores uploaded images in Vercel Blob.
           </li>
           <li>
-            <b>Neon</b> runs our Postgres database, in Frankfurt, Germany.
+            <b>Hetzner</b> provides the server our Postgres database runs on, in Helsinki, Finland.
           </li>
           <li>
             <b>Resend</b> sends our email, from its EU region.
@@ -252,14 +252,14 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>Sign-up drafts: their text, 24 hours.</li>
-        <li>Team sign-in links and codes: they stop working after 10 minutes, and we delete them within two hours after that.</li>
+        <li>Team sign-in links and codes: they stop working after 10 minutes, and we delete them within the hour after that.</li>
         <li>Visitors&apos; confirmation codes: they stop working after 15 minutes, and we delete them a day after they&apos;re used or run out.</li>
         <li>Sessions: 30 days, renewed while you use Ductmap, then deleted a day after they end.</li>
         <li>The content of sent email: 30 days. The short record of who was told about what stays as long as the board does.</li>
         <li>Request counts per IP address: in memory only, until the server restarts. Each count covers at most the last hour.</li>
         <li>Reports about a board, with the reporter&apos;s email if they gave one: a year.</li>
         <li>Server logs at Vercel: a limited time, set by Vercel.</li>
-        <li>Backups: a nightly encrypted copy of the database, kept about 30 days, so deleted data leaves them within about a month.</li>
+        <li>Backups: a daily copy of the database on its server, kept two weeks, and a nightly encrypted copy off it, kept about 30 days, so deleted data leaves them within about a month.</li>
         <li>Uploaded images, from the admin or from /start: until you ask us to remove them. We don&apos;t delete them on our own yet.</li>
         <li>Accounts, boards and visitor data: until they&apos;re deleted.</li>
         <li>
@@ -290,7 +290,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated={{ iso: "2026-12-11", label: "11 December 2026" }}
+      updated={{ iso: "2026-12-17", label: "17 December 2026" }}
       lede="What Ductmap Cloud collects, why, and who helps us run it. We kept it short."
       sections={sections}
     />

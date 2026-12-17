@@ -13,8 +13,24 @@ if (process.env.VERCEL_ENV === "production" && (!branch || branch === "main")) {
   const { migrate } = await import("drizzle-orm/postgres-js/migrator");
   const { default: postgres } = await import("postgres");
   // A direct connection, not the pooler: the session lock below has to stay on one connection.
-  const url = process.env.DATABASE_URL_UNPOOLED;
-  if (!url) throw new Error("DATABASE_URL_UNPOOLED isn't set for production (Neon's integration sets it).");
+  // DATABASE_URL_UNPOOLED when there's a pooler in front; without one, DATABASE_URL is already direct.
+  const direct = process.env.DATABASE_URL;
+  const url =
+    process.env.DATABASE_URL_UNPOOLED ||
+    (direct && !direct.includes("-pooler.") && process.env.DATABASE_POOLED !== "true" ? direct : undefined);
+  if (!url) throw new Error("No direct database address for production: set DATABASE_URL_UNPOOLED (not through a pooler).");
+  // Both set, with no pooler in between: they must be the same database, or this would migrate one and serve another.
+  const host = (u) => {
+    try {
+      const p = new URL(u);
+      return `${p.hostname}:${p.port || "5432"}${p.pathname}`;
+    } catch {
+      return u;
+    }
+  };
+  if (direct && process.env.DATABASE_URL_UNPOOLED && !direct.includes("-pooler.") && process.env.DATABASE_POOLED !== "true" && host(direct) !== host(url)) {
+    throw new Error("DATABASE_URL and DATABASE_URL_UNPOOLED point at different databases. Set both to the same server.");
+  }
   const client = postgres(url, { max: 1, onnotice: () => {} });
   try {
     // Two deploys at once would both apply the same migration; the second waits here instead.

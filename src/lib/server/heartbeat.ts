@@ -2,13 +2,12 @@ import "server-only";
 
 /**
  * Tells an uptime monitor (a Better Stack heartbeat, say) that the background jobs ran, so it alerts when they stop:
- * a GET to CRON_HEARTBEAT_URL after a run, at most once every 4.5 minutes per process. The cloud's cron runs every
- * hour, so each run pings; self-hosted, the jobs run every 15 seconds and the monitor isn't hammered.
+ * a GET to CRON_HEARTBEAT_URL after a run, at most once every 4.5 minutes per process, so neither the cloud's cron (every
+ * minute) nor a self-hosted instance (jobs every 15 seconds) hammers the monitor.
  *
  * Never throws and never takes more than about 9 seconds: a monitor that's down or slow mustn't fail or hold up the
- * jobs. A ping that fails (no answer, or a 5xx or 429) is tried once more half a second later, as in the cloud the next
- * chance is the next hourly run and one lost ping would set the monitor off. Still failing, it's logged, and the next
- * run (or, self-hosted, the next ping five minutes later) tries again.
+ * jobs. A ping that fails (no answer, or a 5xx or 429) is tried once more half a second later, so one blip doesn't set
+ * the monitor off. Still failing, it's logged, and the next ping five minutes later tries again.
  */
 // Just under five minutes, so a self-hosted instance (jobs every 15 s) lands one ping in each five-minute window.
 export const HEARTBEAT_EVERY = 4.5 * 60_000;

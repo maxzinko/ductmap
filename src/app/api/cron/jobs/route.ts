@@ -7,8 +7,7 @@ import { runJobs } from "@/lib/server/jobs";
  * Self-hosted instances run the same jobs on a timer inside the app and don't need this (it's off without
  * CRON_SECRET).
  *
- * Every hour (vercel.json): each run wakes Neon's compute for about 5 minutes, and the free plan has 100 compute-hours a
- * month (every 15 minutes kept it awake about 11 hours a day, which runs out before the month does).
+ * Every minute (vercel.json). The database is our own Postgres, so a run costs nothing but the function call.
  * Email due sooner is sent by the request that queued it (outbox.ts `nudge`). At most a minute a run. `runJobs` starts no new work after 40 seconds (`JOBS_BUDGET`), so a
  * slow Stripe or mail server leaves the rest to the next run instead of the platform cutting it off.
  */

@@ -6,7 +6,7 @@ const DAY = 86_400_000;
 
 /**
  * Deletes sign-in and confirmation data nobody can use any more, so the privacy policy's retention is true
- * (app/(site)/privacy/page.tsx). Run by runJobs at most every 40 minutes per process: each of the cloud's hourly runs.
+ * (app/(site)/privacy/page.tsx). Run by runJobs at most every 40 minutes per process.
  * - `verifications` (Better Auth's sign-in links and codes, OAuth state) ten minutes after they expired.
  * - `sessions` a day after they expired (the day leaves room for a clock that's slightly off).
  * - `visitor_codes` (visitors' email codes and links) once used or expired and a day old. The hourly limits in

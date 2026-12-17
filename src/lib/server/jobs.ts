@@ -29,7 +29,7 @@ import { pruneDrafts } from "./signup";
  * - No new work starts after `budgetMs` (40 seconds), so a run ends within the cron route's `maxDuration` (60): what's
  *   left goes on the next run. Each job is safe to be cut off, too: billing writes its decisions down first.
  * - Pruning old outbox rows (see `pruneOutbox`), sign-up drafts past their day, and expired sign-in links, codes and
- *   sessions (see `pruneExpired`), at most every 40 minutes per process (each hourly run in the cloud).
+ *   sessions (see `pruneExpired`), at most every 40 minutes per process.
  * - With CRON_HEARTBEAT_URL set, a ping to it at the end, at most every five minutes (see `pingHeartbeat`), so an
  *   uptime monitor notices when the jobs stop running. It never fails the run and gives up within about 9 seconds.
  *
@@ -86,9 +86,10 @@ async function run(now: Date, budgetMs: number) {
   let pruned = 0;
   let drafts = 0;
   let expired = 0;
-  // On every one of the cloud's hourly runs (40 minutes, so a run a moment early isn't skipped), so expired sign-in
-  // links go "within two hours" (Privacy: ten minutes past expiry, then the next run).
-  if (now.getTime() - prunedAt > 40 * 60_000) {
+  // At most every 40 minutes per process, so expired sign-in links (deleted ten minutes past expiry) go "within the
+  // hour" (Privacy).
+  // Not once the budget's spent: the next run, a minute later, does it.
+  if (now.getTime() - prunedAt > 40 * 60_000 && Date.now() < end) {
     prunedAt = now.getTime();
     [pruned, drafts, expired] = await Promise.all([
       pruneOutbox(now).catch(quietly("Outbox cleanup")),

@@ -84,13 +84,13 @@ export async function reconcileBilling(now = new Date(), budgetMs = 20_000): Pro
   return looked;
 }
 
-/** Subscriptions still not closed three hours after it was decided: two or three of the hourly runs' retries. */
+/** Subscriptions still not closed an hour after it was decided. */
 async function overdueClosures(now: Date) {
   const c = schema.billingClosures;
   const late = await db
     .select()
     .from(c)
-    .where(and(isNull(c.doneAt), lt(c.armedAt, new Date(now.getTime() - 3 * 3600_000))))
+    .where(and(isNull(c.doneAt), lt(c.armedAt, new Date(now.getTime() - 3600_000))))
     .orderBy(asc(c.armedAt))
     .limit(BATCH);
   for (const x of late) {

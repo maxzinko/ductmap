@@ -14,7 +14,7 @@ import { deliver, describeSmtpError, sendMail, type Mail } from "./mail";
  * - `deliverDue()` sends what’s due, one email at a time. Rows are claimed with `FOR UPDATE SKIP LOCKED`, so several
  *   app processes (the cloud) never send the same email twice. A failure is retried with backoff, 6 tries in all.
  * - Self-hosted: `startOutboxWorker()` runs it every 15 seconds inside the app (src/instrumentation-node.ts).
- *   Cloud: a cron calls /api/cron/jobs every hour (vercel.json; rarer runs let the database sleep), and an email
+ *   Cloud: a cron calls /api/cron/jobs every minute (vercel.json), and an email
  *   due within two minutes is sent by the request that queued it (`nudge`), so "a minute later" stays true.
  *
  * Without an SMTP server, due emails are printed to the server log (like sign-in links) and count as sent.
